@@ -1,0 +1,25 @@
+{
+  "appId": "com.parkit.app",
+  "appName": "ParkIt",
+  "webDir": "build",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#10312D"
+  },
+  "plugins": {
+    "Geolocation": {
+      "requestPermissions": true
+    },
+    "Camera": {
+      "saveToGallery": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_parkit",
+      "iconColor": "#C2E476",
+      "sound": "beep.wav"
+    }
+  }
+}

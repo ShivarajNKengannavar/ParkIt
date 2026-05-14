@@ -150,5 +150,5 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ---
 
 <p align="center">
-  Developed with ❤️ by <a href="https://github.com/ShivarajNKengannavar">Shivaraj NK</a>
+  Developed with ❤️ by <a href="https://github.com/ShivarajNKengannavar">Shivaraj N Kengannavar</a>
 </p>

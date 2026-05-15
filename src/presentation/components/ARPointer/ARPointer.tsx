@@ -137,6 +137,11 @@ export const ARPointer: React.FC = () => {
           <p className="arpointer__off-hint">
             Engage real-time AR tracking for precise, haptic-assisted recovery.
           </p>
+          
+          <button className="arpointer__engage-primary-btn" onClick={start}>
+            Engage Tracking
+          </button>
+
           <div className="arpointer__features">
             <span>• 360° Compass</span>
             <span>• Elevation Tracking</span>

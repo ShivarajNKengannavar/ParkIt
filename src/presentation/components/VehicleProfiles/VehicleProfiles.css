@@ -21,14 +21,24 @@
 }
 
 .vprofile__add-btn {
-  background: var(--accent-cyan); color: var(--bg-void);
-  border: none; padding: 8px 16px; border-radius: 12px;
-  font-size: 10px; font-weight: 800; text-transform: uppercase;
-  cursor: pointer; transition: all var(--transition-med);
-  box-shadow: 0 4px 15px rgba(194, 228, 118, 0.2);
+  background: linear-gradient(135deg, var(--accent-cyan), #88B04B);
+  color: var(--bg-void);
+  border: none; padding: 10px 24px; border-radius: 14px;
+  font-family: var(--font-display); font-size: 11px; font-weight: 800; 
+  text-transform: uppercase; letter-spacing: 0.05em;
+  cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 4px 20px rgba(136, 176, 75, 0.3);
 }
 
-.vprofile__add-btn:active { transform: translateY(1px); box-shadow: none; }
+.vprofile__add-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 30px rgba(136, 176, 75, 0.5);
+}
+
+.vprofile__add-btn:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 2px 10px rgba(136, 176, 75, 0.2);
+}
 
 /* Asset Cards */
 .vprofile__list {
@@ -105,16 +115,17 @@
 
 .vprofile__terminal-overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px);
-  z-index: 9999; display: flex; align-items: flex-end; justify-content: center;
+  z-index: 20000; display: flex; align-items: flex-end; justify-content: center;
 }
 
 .vprofile__terminal {
   width: 100%; max-width: 500px; border-radius: 40px 40px 0 0;
-  padding: 32px 24px; display: flex; flex-direction: column; gap: 32px;
+  padding: 32px 24px 0; display: flex; flex-direction: column; gap: 32px;
   border: 1px solid var(--border-glass); border-bottom: none;
   background: var(--bg-surface);
-  max-height: 94dvh; overflow-y: auto; scrollbar-width: none;
+  max-height: 96dvh; overflow-y: auto; scrollbar-width: none;
   box-shadow: 0 -20px 60px rgba(0,0,0,0.6);
+  position: relative;
 }
 
 .vprofile__terminal::-webkit-scrollbar { display: none; }
@@ -126,7 +137,7 @@
 
 .vprofile__terminal-body { 
   display: flex; flex-direction: column; gap: 40px; 
-  flex: 1; padding-bottom: 120px; 
+  flex: 1; padding-bottom: 220px; 
 }
 
 .vprofile__terminal-section { display: flex; flex-direction: column; gap: 16px; }
@@ -168,9 +179,9 @@
   display: grid; grid-template-columns: 1fr 2fr; gap: 16px; 
   margin-top: auto; position: sticky; bottom: 0; 
   background: #10312D; /* Solid Opaque */
-  padding: 24px 24px calc(24px + env(safe-area-inset-bottom, 20px));
+  padding: 24px 24px calc(100px + env(safe-area-inset-bottom, 24px));
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  flex-shrink: 0; z-index: 10;
+  flex-shrink: 0; z-index: 100;
   margin-left: -24px; margin-right: -24px; 
 }
 
@@ -183,12 +194,19 @@
 .vprofile__btn-abort:active { transform: scale(0.98); background: rgba(255, 75, 75, 0.2); }
 
 .vprofile__btn-deploy {
-  background: var(--accent-cyan); color: #0A1A18; border: none;
+  background: linear-gradient(135deg, var(--accent-cyan), #88B04B);
+  color: #0A1A18; border: none;
   padding: 18px; border-radius: 20px; display: flex; flex-direction: column; align-items: center;
-  gap: 2px; cursor: pointer; transition: all var(--transition-med);
-  box-shadow: 0 10px 30px rgba(194, 228, 118, 0.3);
+  gap: 2px; cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 10px 30px rgba(136, 176, 75, 0.4);
 }
-.vprofile__btn-deploy .btn-label { font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
-.vprofile__btn-deploy .btn-status { font-size: 9px; font-weight: 900; text-transform: uppercase; opacity: 0.7; letter-spacing: 0.1em; }
-.vprofile__btn-deploy:disabled { opacity: 0.4; filter: grayscale(1); cursor: not-allowed; }
-.vprofile__btn-deploy:active:not(:disabled) { transform: scale(0.98); box-shadow: none; }
+
+.vprofile__btn-deploy:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 40px rgba(136, 176, 75, 0.6);
+}
+
+.vprofile__btn-deploy .btn-label { font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; }
+.vprofile__btn-deploy .btn-status { font-size: 9px; font-weight: 900; text-transform: uppercase; opacity: 0.8; letter-spacing: 0.1em; }
+.vprofile__btn-deploy:disabled { opacity: 0.3; filter: grayscale(1); cursor: not-allowed; transform: none; }
+.vprofile__btn-deploy:active:not(:disabled) { transform: scale(0.96); box-shadow: 0 4px 15px rgba(136, 176, 75, 0.3); }

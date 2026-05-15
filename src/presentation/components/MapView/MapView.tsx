@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Geolocation } from '@capacitor/geolocation';
 import { useParkContext } from '../../../core/hooks/useParkContext';
 import { RoutingService, RouteResult } from '../../../data/services/RoutingService';
 import './MapView.css';
 
-// ── Leaflet dynamic import ────────────────────
+// ... (Leaflet dynamic import remains the same)
 let L_lib: any = null;
 let MapContainer: any = null;
 let TileLayer: any = null;
@@ -12,7 +13,7 @@ let Popup: any = null;
 let Circle: any = null;
 let Polyline: any = null;
 let ZoomControl: any = null;
-let useMap: any = null;
+let useMap: any = () => null;
 
 try {
   L_lib = require('leaflet');
@@ -36,16 +37,11 @@ try {
 
 const leafletReady = !!MapContainer;
 
-// ── Custom user dot icon ──────────────────────
 function makeUserIcon() {
   if (!L_lib) return null;
   return L_lib.divIcon({
     className: '',
-    html: `<div style="
-      width:18px;height:18px;border-radius:50%;
-      background:#10312D;border:3px solid white;
-      box-shadow:0 0 12px rgba(16, 49, 45, 0.4);
-    "></div>`,
+    html: `<div style="width:18px;height:18px;border-radius:50%;background:#10312D;border:3px solid white;box-shadow:0 0 12px rgba(16, 49, 45, 0.4);"></div>`,
     iconSize: [18, 18],
     iconAnchor: [9, 9],
   });
@@ -55,22 +51,14 @@ function makeCarIcon() {
   if (!L_lib) return null;
   return L_lib.divIcon({
     className: '',
-    html: `<div style="
-      width:34px;height:34px;border-radius:50%;
-      background:rgba(16, 49, 45, 0.1);
-      border:2px solid #10312D;
-      display:flex;align-items:center;justify-content:center;
-      font-size:16px;box-shadow:0 0 16px rgba(16, 49, 45, 0.2);
-    ">🚗</div>`,
+    html: `<div style="width:34px;height:34px;border-radius:50%;background:rgba(16, 49, 45, 0.1);border:2px solid #10312D;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 16px rgba(16, 49, 45, 0.2);">🚗</div>`,
     iconSize: [34, 34],
     iconAnchor: [17, 17],
   });
 }
 
-// ── Map auto-fit component ────────────────────
 function MapFitter({ positions }: { positions: [number, number][] }) {
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const map = useMap ? useMap() : null;
+  const map = useMap();
   useEffect(() => {
     if (!map || positions.length < 2) return;
     try {
@@ -80,7 +68,6 @@ function MapFitter({ positions }: { positions: [number, number][] }) {
   return null;
 }
 
-// ── Direction step icon ───────────────────────
 function StepIcon({ maneuver }: { maneuver: string }) {
   const icons: Record<string, string> = {
     'depart': '🚶', 'arrive': '🚗', 'turn left': '↰', 'turn right': '↱',
@@ -91,7 +78,6 @@ function StepIcon({ maneuver }: { maneuver: string }) {
   return <span className="map-view__step-icon">{icons[key]}</span>;
 }
 
-// ── Main component ────────────────────────────
 export const MapView: React.FC = () => {
   const { state } = useParkContext();
   const { session, isOnline } = state;
@@ -101,57 +87,52 @@ export const MapView: React.FC = () => {
   const [routeLoading, setLoading]  = useState(false);
   const [showSteps, setShowSteps]   = useState(false);
   const [expanded, setExpanded]     = useState(false);
-  const watchRef = useRef<number | null>(null);
+  const watchRef = useRef<string | null>(null);
   const [liveUserCoords, setLiveUserCoords] = useState<[number,number] | null>(null);
 
   const carCoords = session.coordinates;
-  const osmUrl = carCoords
-    ? `https://www.openstreetmap.org/?mlat=${carCoords.lat}&mlon=${carCoords.lon}#map=17/${carCoords.lat}/${carCoords.lon}`
+  const googleMapsUrl = carCoords
+    ? `https://www.google.com/maps/search/?api=1&query=${carCoords.lat},${carCoords.lon}`
     : '#';
 
-  // Start live GPS watch when navigation is active
   const startNavigation = useCallback(async () => {
     setRouteError(null);
     setLoading(true);
     if (!carCoords) { setLoading(false); return; }
 
-    // Get current position first
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const userLat = pos.coords.latitude;
-        const userLon = pos.coords.longitude;
-        setLiveUserCoords([userLat, userLon]);
+    try {
+      const pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: true });
+      const userLat = pos.coords.latitude;
+      const userLon = pos.coords.longitude;
+      setLiveUserCoords([userLat, userLon]);
 
-        const result = await RoutingService.getWalkingRoute(
-          { lat: userLat, lon: userLon },
-          { lat: carCoords.lat, lon: carCoords.lon }
-        );
-        setLoading(false);
-        if (result.ok) {
-          setRoute(result);
-        } else {
-          setRouteError(result.error);
+      const result = await RoutingService.getWalkingRoute(
+        { lat: userLat, lon: userLon },
+        { lat: carCoords.lat, lon: carCoords.lon }
+      );
+      setLoading(false);
+      if (result.ok) {
+        setRoute(result);
+      } else {
+        setRouteError(result.error);
+      }
+
+      if (watchRef.current) await Geolocation.clearWatch({ id: watchRef.current });
+      watchRef.current = await Geolocation.watchPosition(
+        { enableHighAccuracy: true },
+        (pos) => {
+          if (pos) setLiveUserCoords([pos.coords.latitude, pos.coords.longitude]);
         }
-      },
-      () => {
-        setLoading(false);
-        setRouteError('Could not get your current location. Enable GPS and try again.');
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
-
-    // Live watch for position updates
-    if (watchRef.current !== null) navigator.geolocation.clearWatch(watchRef.current);
-    watchRef.current = navigator.geolocation.watchPosition(
-      (pos) => setLiveUserCoords([pos.coords.latitude, pos.coords.longitude]),
-      () => {},
-      { enableHighAccuracy: true, maximumAge: 4000 }
-    );
+      );
+    } catch (err) {
+      setLoading(false);
+      setRouteError('Could not get your current location. Enable GPS and try again.');
+    }
   }, [carCoords]);
 
-  const stopNavigation = useCallback(() => {
-    if (watchRef.current !== null) {
-      navigator.geolocation.clearWatch(watchRef.current);
+  const stopNavigation = useCallback(async () => {
+    if (watchRef.current) {
+      await Geolocation.clearWatch({ id: watchRef.current });
       watchRef.current = null;
     }
     setRoute(null);
@@ -161,15 +142,13 @@ export const MapView: React.FC = () => {
   }, []);
 
   useEffect(() => () => {
-    if (watchRef.current !== null) navigator.geolocation.clearWatch(watchRef.current);
+    if (watchRef.current) Geolocation.clearWatch({ id: watchRef.current });
   }, []);
 
   if (!carCoords) return null;
 
   const hasRoute  = route !== null;
   const isNavigating = hasRoute || routeLoading;
-
-  // All positions for map bounds fitting
   const allPositions: [number, number][] = [
     [carCoords.lat, carCoords.lon],
     ...(liveUserCoords ? [liveUserCoords] : []),
@@ -180,8 +159,6 @@ export const MapView: React.FC = () => {
 
   return (
     <div className={`map-view glass animate-in ${expanded ? 'map-view--expanded' : ''}`}>
-
-      {/* Header */}
       <div className="map-view__header">
         <div className="map-view__label">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
@@ -190,15 +167,14 @@ export const MapView: React.FC = () => {
           Navigate Back
         </div>
         <div className="map-view__header-actions">
-          <span className="map-view__badge">OSM · Free</span>
+          <span className="map-view__badge">Google Maps</span>
           <button className="map-view__expand-btn" onClick={() => setExpanded(!expanded)}>
             {expanded ? '⤡' : '⤢'}
           </button>
-          <a className="map-view__ext" href={osmUrl} target="_blank" rel="noopener noreferrer">↗</a>
+          <a className="map-view__ext" href={googleMapsUrl} target="_blank" rel="noopener noreferrer">↗</a>
         </div>
       </div>
 
-      {/* Route info bar */}
       {hasRoute && (
         <div className="map-view__route-bar">
           <div className="map-view__route-stat">
@@ -223,7 +199,6 @@ export const MapView: React.FC = () => {
         </div>
       )}
 
-      {/* Map */}
       <div className="map-view__container">
         {leafletReady ? (
           <MapContainer
@@ -239,7 +214,6 @@ export const MapView: React.FC = () => {
             />
             <ZoomControl position="bottomright" />
 
-            {/* Car marker */}
             {carIcon ? (
               <Marker position={[carCoords.lat, carCoords.lon]} icon={carIcon}>
                 <Popup>🚗 Your parked car</Popup>
@@ -254,14 +228,12 @@ export const MapView: React.FC = () => {
               </>
             )}
 
-            {/* User position dot */}
             {liveUserCoords && userIcon && (
               <Marker position={liveUserCoords} icon={userIcon}>
                 <Popup>📍 You are here</Popup>
               </Marker>
             )}
 
-            {/* Walking route polyline */}
             {hasRoute && (
               <Polyline
                 positions={route.coordinates}
@@ -275,21 +247,18 @@ export const MapView: React.FC = () => {
                 }}
               />
             )}
-
-            {/* Auto-fit bounds when navigating */}
             {isNavigating && <MapFitter positions={allPositions} />}
           </MapContainer>
         ) : (
           <div className="map-view__fallback">
             <p>Map unavailable</p>
-            <a href={osmUrl} target="_blank" rel="noopener noreferrer" className="map-view__ext-link">
-              Open in OpenStreetMap →
+            <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="map-view__ext-link">
+              Open in Google Maps →
             </a>
           </div>
         )}
       </div>
 
-      {/* Step-by-step directions */}
       {showSteps && hasRoute && (
         <div className="map-view__steps">
           {route.steps.map((step, i) => (
@@ -306,7 +275,6 @@ export const MapView: React.FC = () => {
         </div>
       )}
 
-      {/* Route error */}
       {routeError && (
         <div className="map-view__route-error">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -317,25 +285,37 @@ export const MapView: React.FC = () => {
         </div>
       )}
 
-      {/* CTA buttons */}
       <div className="map-view__actions">
         {!isNavigating ? (
-          <button
-            className="map-view__nav-btn"
-            onClick={startNavigation}
-            disabled={!isOnline || routeLoading}
-          >
-            {routeLoading ? (
-              <><span className="map-view__spinner" /> Calculating route…</>
-            ) : (
-              <>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                  <polygon points="3 11 22 2 13 21 11 13 3 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-                Navigate Me Back
-              </>
-            )}
-          </button>
+          <div className="map-view__cta-group">
+            <button
+              className="map-view__nav-btn"
+              onClick={startNavigation}
+              disabled={!isOnline || routeLoading}
+            >
+              {routeLoading ? (
+                <><span className="map-view__spinner" /> Calculating…</>
+              ) : (
+                <>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                  Navigate Me Back
+                </>
+              )}
+            </button>
+            <a 
+              href={googleMapsUrl} 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="map-view__gmaps-btn"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+              </svg>
+              Open in Google Maps
+            </a>
+          </div>
         ) : (
           <button className="map-view__stop-btn" onClick={stopNavigation}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -346,7 +326,7 @@ export const MapView: React.FC = () => {
         )}
 
         {!isOnline && (
-          <span className="map-view__offline-note">Route needs internet. Map & GPS work offline.</span>
+          <span className="map-view__offline-note">Route needs internet. Use Google Maps for offline.</span>
         )}
       </div>
     </div>

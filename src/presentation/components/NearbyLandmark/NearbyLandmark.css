@@ -26,10 +26,27 @@
   color: var(--text-muted); letter-spacing: 0.1em;
 }
 
-.landmark__status {
-  font-size: 8px; font-weight: 800; text-transform: uppercase;
-  color: var(--accent-cyan); opacity: 0.6;
+.landmark__refresh-btn {
+  background: none; border: none; color: var(--accent-cyan);
+  cursor: pointer; opacity: 0.6; transition: all 0.2s;
+  padding: 4px;
 }
+
+.landmark__refresh-btn:hover { opacity: 1; transform: scale(1.1); }
+
+.landmark__value--err { color: var(--text-muted); font-size: 14px; }
+
+.landmark__error-hint {
+  font-size: 8px; color: #ff4444; text-transform: uppercase;
+  font-weight: 800; letter-spacing: 0.05em;
+}
+
+.landmark__icon-wrap {
+  filter: drop-shadow(0 0 5px var(--accent-cyan));
+}
+
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 .landmark__value-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 

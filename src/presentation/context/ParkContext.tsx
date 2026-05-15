@@ -1,4 +1,5 @@
 import React, { createContext, ReactNode, useEffect, useRef } from 'react';
+import { Geolocation } from '@capacitor/geolocation';
 import { ParkState } from '../../core/models/ParkState';
 import { ParkAction, useParkReducer } from '../../core/hooks/useParkReducer';
 import { GeoService } from '../../data/services/GeoService';
@@ -20,18 +21,42 @@ export function ParkProvider({ children }: { children: ReactNode }) {
   const watchIdRef = useRef<number | null>(null);
   const timerRef   = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  useEffect(() => {
+    const checkInitPermissions = async () => {
+      try {
+        const permissions = await Geolocation.checkPermissions();
+        if (permissions.location === 'granted') {
+          dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'granted' });
+        } else if (permissions.location === 'prompt') {
+          dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'prompt' });
+        } else {
+          dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'denied' });
+        }
+      } catch (e) {}
+    };
+    checkInitPermissions();
+  }, [dispatch]);
+
   // ── Geolocation helpers ──────────────────────
   const requestLocation = async () => {
     dispatch({ type: 'SET_LOCATING', payload: true });
     dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'requesting' });
     dispatch({ type: 'SET_ERROR', payload: null });
+    
     const result = await GeoService.requestPosition();
     dispatch({ type: 'SET_LOCATING', payload: false });
+    
     if (result.ok) {
       dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'granted' });
       dispatch({ type: 'SET_COORDINATES', payload: result.coords });
+      dispatch({ type: 'SET_ERROR', payload: null });
     } else {
-      dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'denied' });
+      // Only set to denied if it's actually a permission issue
+      if (result.error.toLowerCase().includes('permission') || result.error.toLowerCase().includes('denied')) {
+        dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'denied' });
+      } else {
+        dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'unknown' });
+      }
       dispatch({ type: 'SET_ERROR', payload: result.error });
     }
   };

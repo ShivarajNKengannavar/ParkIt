@@ -1,0 +1,106 @@
+.perm-guard {
+  position: fixed; inset: 0; z-index: 99999;
+  background: var(--bg-void);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+
+.perm-guard--splash {
+  background: radial-gradient(circle at center, #10312D 0%, #0A1A18 100%);
+}
+
+.perm-guard__content {
+  width: 100%; max-width: 380px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+
+.perm-guard__content.glass {
+  padding: 40px 24px;
+  border-radius: 32px;
+  border: 1px solid var(--border-glass);
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(20px);
+}
+
+.perm-guard__logo-animate {
+  height: 80px; width: auto; margin-bottom: 30px;
+  filter: drop-shadow(0 0 20px rgba(194, 228, 118, 0.3));
+  animation: splashFloat 3s ease-in-out infinite;
+}
+
+.perm-guard__header { margin-bottom: 32px; }
+
+.perm-guard__badge {
+  display: inline-block; padding: 4px 12px; border-radius: 20px;
+  background: rgba(194, 228, 118, 0.1); color: var(--accent-cyan);
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.1em; margin-bottom: 16px;
+  border: 1px solid rgba(194, 228, 118, 0.2);
+}
+
+.perm-guard__title {
+  font-family: var(--font-display); font-size: 24px; font-weight: 800;
+  text-transform: uppercase; color: white; margin-bottom: 12px;
+  letter-spacing: -0.02em; line-height: 1.1;
+}
+
+.perm-guard__desc {
+  font-size: 14px; color: var(--text-secondary); line-height: 1.5;
+  padding: 0 10px;
+}
+
+.perm-guard__features {
+  display: flex; flex-direction: column; gap: 16px; width: 100%;
+  margin-bottom: 32px;
+}
+
+.perm-guard__feature {
+  display: flex; align-items: flex-start; gap: 16px; text-align: left;
+  padding: 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.perm-guard__feature span { font-size: 24px; }
+.perm-guard__feature strong { display: block; color: white; font-size: 14px; margin-bottom: 2px; }
+.perm-guard__feature p { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+.perm-guard__btn {
+  width: 100%; padding: 18px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent-cyan), #88B04B);
+  color: var(--bg-void); border: none;
+  font-family: var(--font-display); font-size: 14px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 10px 30px rgba(136, 176, 75, 0.3);
+  margin-bottom: 20px;
+}
+
+.perm-guard__btn:active { transform: scale(0.96); box-shadow: none; }
+
+.perm-guard__privacy {
+  font-size: 10px; color: var(--text-muted); opacity: 0.6;
+  text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.4;
+}
+
+.perm-guard__loader {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--accent-cyan);
+  border-top-color: transparent;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+.perm-guard__status-text {
+  font-family: var(--font-display); font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent-cyan);
+  opacity: 0.8;
+}
+
+@keyframes splashFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.7; }
+  50% { transform: translateY(-10px); opacity: 1; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

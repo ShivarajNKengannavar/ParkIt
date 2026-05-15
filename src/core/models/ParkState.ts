@@ -52,7 +52,7 @@ export interface ParkState {
   vehicles: VehicleProfile[];
   activeVehicleId: string | null;
   isOnline: boolean;
-  locationPermission: 'unknown' | 'granted' | 'denied' | 'requesting';
+  locationPermission: 'unknown' | 'granted' | 'denied' | 'prompt' | 'requesting';
   isLocating: boolean;
   isSaving: boolean;
   error: string | null;

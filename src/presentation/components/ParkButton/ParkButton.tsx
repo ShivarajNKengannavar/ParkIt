@@ -1,12 +1,20 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParkContext } from '../../../core/hooks/useParkContext';
-import { formatElapsed, formatTime } from '../../../core/utils/formatters';
+import { formatElapsed } from '../../../core/utils/formatters';
 import './ParkButton.css';
 
 export const ParkButton: React.FC = () => {
   const { state, handlePark, handleClear, requestLocation } = useParkContext();
   const { session, isSaving, isLocating } = state;
   const isParked = session.status === 'Parked';
+
+  // Live timer for elapsed time
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!isParked) return;
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, [isParked]);
 
   const onPark = async () => {
     if (!session.coordinates) {
@@ -22,7 +30,9 @@ export const ParkButton: React.FC = () => {
           <div className="park-button__pulse-ring" />
           <div className="park-button__pulse-ring park-button__pulse-ring--delay" />
           <div className="park-button__core-inner">
-             <span className="park-button__duration">{formatElapsed(session.parkedAt || Date.now())}</span>
+             <span className="park-button__duration">
+               {formatElapsed(session.parkedAt || now)}
+             </span>
              <span className="park-button__duration-label">Elapsed Time</span>
           </div>
         </div>

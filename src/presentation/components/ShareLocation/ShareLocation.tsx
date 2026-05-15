@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Share } from '@capacitor/share';
 import { useParkContext } from '../../../core/hooks/useParkContext';
 import './ShareLocation.css';
 
@@ -10,25 +11,30 @@ export const ShareLocation: React.FC = () => {
   if (!session.coordinates) return null;
 
   const { lat, lon } = session.coordinates;
-  const osmUrl = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
-  const waText = encodeURIComponent(`📍 Find my car here: ${osmUrl}\nFloor: ${session.floor || '–'}  Zone: ${session.zone || '–'}`);
-  const waLink = `https://wa.me/?text=${waText}`;
+  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+  
+  const shareMessage = `📍 Find my car here: ${googleMapsUrl}\nFloor: ${session.floor || '–'}  Zone: ${session.zone || '–'}`;
+  const waLink = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(osmUrl);
+      await navigator.clipboard.writeText(googleMapsUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {}
   };
 
   const nativeShare = async () => {
-    if (!navigator.share) return;
-    await navigator.share({
-      title: 'My Parking Location',
-      text: `I parked here — Floor: ${session.floor || '–'}, Zone: ${session.zone || '–'}`,
-      url: osmUrl,
-    });
+    try {
+      await Share.share({
+        title: 'My Parking Location',
+        text: `I parked here — Floor: ${session.floor || '–'}, Zone: ${session.zone || '–'}`,
+        url: googleMapsUrl,
+        dialogTitle: 'Share Parking Location',
+      });
+    } catch (err) {
+      console.error('Share failed:', err);
+    }
   };
 
   return (
@@ -62,14 +68,12 @@ export const ShareLocation: React.FC = () => {
           WhatsApp
         </a>
 
-        {'share' in navigator && (
-          <button className="share__btn share__btn--native" onClick={nativeShare}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-            Share
-          </button>
-        )}
+        <button className="share__btn share__btn--native" onClick={nativeShare}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          Share
+        </button>
       </div>
     </div>
   );

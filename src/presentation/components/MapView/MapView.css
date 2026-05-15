@@ -115,6 +115,27 @@
   transform: translateY(-1px);
 }
 .map-view__nav-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.map-view__cta-group {
+  display: flex; gap: 10px;
+}
+.map-view__nav-btn { flex: 2; }
+.map-view__gmaps-btn {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 13px; font-weight: 500;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+.map-view__gmaps-btn:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.2);
+}
 .map-view__stop-btn {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   width: 100%; padding: 12px;

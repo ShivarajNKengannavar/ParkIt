@@ -46,8 +46,8 @@ export const CoordinateDisplay: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="coord-display-mini__status">
-            {locationPermission === 'denied' ? 'Signal Blocked (Permission)' : 'No GNSS Data Cached'}
+          <div className="coord-display-mini__status coord-display-mini__status--error">
+            {error || (locationPermission === 'denied' ? 'Signal Blocked (Permission)' : 'No GNSS Data Cached')}
           </div>
         )}
       </div>

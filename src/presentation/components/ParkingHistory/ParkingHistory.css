@@ -41,6 +41,8 @@
   width: 100%; text-align: left; padding: 20px;
   display: flex; align-items: center; justify-content: space-between;
   cursor: pointer; transition: all var(--transition-med);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .phist__entry-card:active { transform: scale(0.98); }
@@ -49,17 +51,17 @@
 .phist__entry-main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
 
 .phist__entry-head { display: flex; justify-content: space-between; align-items: center; padding-right: 20px; }
-.phist__entry-date { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: white; text-transform: uppercase; }
-.phist__entry-dur { font-size: 11px; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; }
+.phist__entry-date { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: white; text-transform: uppercase; }
+.phist__entry-dur { font-size: 10px; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.1em; }
 
 .phist__entry-body { display: flex; align-items: center; gap: 16px; }
 
 .phist__entry-vehicle { display: flex; align-items: center; gap: 8px; padding-right: 16px; border-right: 1px solid var(--border-glass); }
 .phist__entry-icon { font-size: 18px; }
-.phist__entry-vname { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+.phist__entry-vname { font-size: 13px; font-weight: 800; color: white; letter-spacing: 0.05em; }
 
 .phist__entry-meta { display: flex; gap: 6px; flex-wrap: wrap; }
-.phist__entry-meta .tag { font-size: 10px; font-weight: 800; color: var(--text-muted); background: rgba(255, 255, 255, 0.05); padding: 2px 8px; border-radius: 4px; }
+.phist__entry-meta .tag { font-size: 10px; font-weight: 800; color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.08); padding: 4px 10px; border-radius: 4px; letter-spacing: 0.05em; }
 .phist__no-details { font-size: 10px; font-weight: 700; color: var(--text-muted); font-style: italic; }
 
 .phist__entry-arrow { transition: transform var(--transition-med); color: var(--text-muted); }

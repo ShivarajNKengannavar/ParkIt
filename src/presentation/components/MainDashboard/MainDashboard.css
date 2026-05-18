@@ -5,15 +5,36 @@
 }
 .dashboard__blob {
   position: fixed; pointer-events: none; z-index: 0; border-radius: 50%;
-  filter: blur(100px);
+  filter: blur(140px);
+  will-change: transform;
 }
 .dashboard__blob:first-of-type {
-  top: -100px; right: -100px; width: 400px; height: 400px;
-  background: rgba(16, 49, 45, 0.08);
+  top: -10%; right: -15%; width: 550px; height: 550px;
+  background: radial-gradient(circle, rgba(155, 207, 83, 0.15) 0%, rgba(16, 49, 45, 0.05) 50%, transparent 100%);
+  animation: driftBlob1 25s ease-in-out infinite alternate;
 }
 .dashboard__blob--2 {
-  bottom: -50px; left: -50px; width: 300px; height: 300px;
-  background: rgba(16, 49, 45, 0.04);
+  bottom: -15%; left: -10%; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(120, 255, 120, 0.1) 0%, rgba(10, 26, 24, 0.02) 60%, transparent 100%);
+  animation: driftBlob2 30s ease-in-out infinite alternate;
+}
+.dashboard__blob--3 {
+  top: 35%; left: 15%; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(163, 255, 84, 0.06) 0%, transparent 70%);
+  animation: driftBlob3 40s ease-in-out infinite alternate;
+}
+
+@keyframes driftBlob1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(50px, -40px) scale(1.12); }
+}
+@keyframes driftBlob2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-30px, 50px) scale(0.92); }
+}
+@keyframes driftBlob3 {
+  0% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+  100% { transform: translate(40px, 30px) scale(1.18); opacity: 1; }
 }
 .dashboard__hero { padding: 48px 24px 12px; animation-delay: 0s; }
 .dashboard__brand { 
@@ -22,8 +43,8 @@
 }
 .dashboard__logo-wrap {
   position: relative; padding: 12px; border-radius: 16px;
-  background: rgba(194, 228, 118, 0.03);
-  border: 1px solid rgba(194, 228, 118, 0.1);
+  background: rgba(155, 207, 83, 0.03);
+  border: 1px solid rgba(155, 207, 83, 0.1);
   overflow: hidden; animation: float 6s ease-in-out infinite;
   margin-bottom: 16px;
 }
@@ -37,18 +58,17 @@
   font-family: var(--font-display); font-size: 13px; font-weight: 700;
   text-transform: uppercase; color: var(--accent-cyan);
   letter-spacing: 0.25em; white-space: nowrap;
-  text-shadow: 0 0 4px rgba(194, 228, 118, 0.2);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 .motto-line {
   height: 1px; flex: 1; max-width: 50px;
-  background: linear-gradient(90deg, transparent, rgba(194, 228, 118, 0.4), transparent);
+  background: linear-gradient(90deg, transparent, rgba(155, 207, 83, 0.3), transparent);
 }
 .dashboard__logo { 
   height: 64px; width: auto; object-fit: contain; 
-  filter: drop-shadow(0 0 16px rgba(194, 228, 118, 0.3));
+  filter: drop-shadow(0 0 10px rgba(155, 207, 83, 0.15));
   display: block;
 }
 
@@ -59,7 +79,7 @@
   background: linear-gradient(
     45deg, 
     transparent 45%, 
-    rgba(194, 228, 118, 0.3) 50%, 
+    rgba(155, 207, 83, 0.15) 50%, 
     transparent 55%
   );
   transform: rotate(-45deg);
@@ -83,9 +103,34 @@
   background: linear-gradient(90deg, var(--accent-cyan), var(--accent-teal));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
-.dashboard__subheading { margin-top: 6px; font-size: 14px; color: var(--text-secondary); font-weight: 300; }
-.dashboard__content { display: flex; flex-direction: column; flex: 1; }
-.dashboard__section { padding: 14px 24px 0; display: flex; flex-direction: column; gap: 12px; }
+.dashboard__subheading { margin-top: 6px; font-size: 14px; color: var(--text-secondary); font-weight: 400; opacity: 0.8; }
+.dashboard__content { display: flex; flex-direction: column; flex: 1; gap: 24px; }
+.dashboard__section { padding: 14px 24px 0; display: flex; flex-direction: column; gap: 16px; }
+
+/* Tactical HUD Elements */
+.tactical-hud {
+  display: flex; justify-content: space-between; width: 100%; max-width: 280px; margin: 0 auto;
+  padding: 10px 16px; background: rgba(16, 49, 45, 0.4);
+  border: 1px solid rgba(155, 207, 83, 0.2);
+  border-radius: var(--radius-sm);
+  backdrop-filter: blur(8px);
+}
+.tactical-hud__item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.tactical-hud__label {
+  font-size: 9px; font-weight: 800; letter-spacing: 0.15em; color: var(--text-muted);
+}
+.tactical-hud__value {
+  font-family: var(--font-display); font-size: 12px; font-weight: 700; color: white; letter-spacing: 0.05em;
+}
+.tactical-hud__value--live {
+  color: var(--accent-cyan);
+  animation: ambientBreathe 4s infinite ease-in-out;
+}
+.dashboard__section--interactive {
+  gap: 32px; /* Space between HUD and ParkButton */
+}
 /* Location Registry Console */
 .registry-console {
   overflow: hidden;
@@ -132,7 +177,7 @@
   width: 6px; height: 6px;
   background: var(--accent-cyan);
   border-radius: 50%;
-  box-shadow: 0 0 8px var(--accent-cyan);
+  box-shadow: 0 0 4px var(--accent-cyan);
   animation: breathe 2s infinite;
 }
 
@@ -166,20 +211,24 @@
 
 .registry-console__field input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(16, 49, 45, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: var(--radius-md);
   padding: 16px 18px;
   color: white;
   font-family: var(--font-body);
   font-size: 15px;
-  font-weight: 400;
+  font-weight: 500;
   outline: none;
+  box-shadow: 
+    inset 0 4px 8px rgba(0, 0, 0, 0.4), 
+    inset 0 1px 0 rgba(255, 255, 255, 0.08), 
+    0 0 0 1px rgba(155, 207, 83, 0.05);
   transition: all var(--transition-med);
 }
 
 .registry-console__field input::placeholder {
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.45);
 }
 
 .registry-console__field input:focus {
@@ -253,6 +302,28 @@
   gap: 8px;
 }
 
+.setup-terminal__field input {
+  width: 100%;
+  background: rgba(16, 49, 45, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  color: white;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  outline: none;
+  box-shadow: 
+    inset 0 4px 8px rgba(0, 0, 0, 0.4), 
+    inset 0 1px 0 rgba(255, 255, 255, 0.08), 
+    0 0 0 1px rgba(155, 207, 83, 0.05);
+  transition: all var(--transition-med);
+}
+
+.setup-terminal__field input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
 .setup-terminal__field label {
   font-size: 11px;
   font-weight: 700;
@@ -267,21 +338,26 @@
 
 .setup-terminal__input-wrap input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(16, 49, 45, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: var(--radius-md);
   padding: 16px 18px;
   color: white;
   font-family: var(--font-body);
   font-size: 15px;
-  font-weight: 400;
+  font-weight: 500;
   outline: none;
+  box-shadow: 
+    inset 0 4px 8px rgba(0, 0, 0, 0.4), 
+    inset 0 1px 0 rgba(255, 255, 255, 0.08), 
+    0 0 0 1px rgba(155, 207, 83, 0.05);
   transition: all var(--transition-med);
 }
 
 .setup-terminal__input-wrap input::placeholder {
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.45);
 }
+
 
 .setup-terminal__input-wrap input:focus {
   background: rgba(194, 228, 118, 0.05);

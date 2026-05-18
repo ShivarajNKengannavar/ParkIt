@@ -71,7 +71,21 @@ export const MainDashboard: React.FC = () => {
           </div>
 
           <main className="dashboard__content">
-            <section className="dashboard__section">
+            <section className="dashboard__section dashboard__section--interactive">
+              <div className="tactical-hud animate-in">
+                <div className="tactical-hud__item">
+                  <span className="tactical-hud__label">LAT</span>
+                  <span className="tactical-hud__value">{session.coordinates ? session.coordinates.lat.toFixed(5) : 'STANDBY'}</span>
+                </div>
+                <div className="tactical-hud__item">
+                  <span className="tactical-hud__label">LON</span>
+                  <span className="tactical-hud__value">{session.coordinates ? session.coordinates.lon.toFixed(5) : 'STANDBY'}</span>
+                </div>
+                <div className="tactical-hud__item">
+                  <span className="tactical-hud__label">GNSS</span>
+                  <span className="tactical-hud__value tactical-hud__value--live">{session.coordinates ? 'ACQUIRED' : 'SEARCHING'}</span>
+                </div>
+              </div>
               <ParkButton />
             </section>
 
@@ -92,7 +106,7 @@ export const MainDashboard: React.FC = () => {
                       <div className="setup-terminal__field">
                         <label>Level / Floor</label>
                         <div className="setup-terminal__input-wrap">
-                          <input 
+                          <input
                             placeholder="e.g. B2"
                             value={session.floor}
                             onChange={(e) => dispatch({ type: 'SET_FLOOR', payload: e.target.value })}
@@ -103,7 +117,7 @@ export const MainDashboard: React.FC = () => {
                       <div className="setup-terminal__field">
                         <label>Zone / Bay</label>
                         <div className="setup-terminal__input-wrap">
-                          <input 
+                          <input
                             placeholder="e.g. A14"
                             value={session.zone}
                             onChange={(e) => dispatch({ type: 'SET_ZONE', payload: e.target.value })}
@@ -116,7 +130,7 @@ export const MainDashboard: React.FC = () => {
                     <div className="setup-terminal__field">
                       <label>Identification Note</label>
                       <div className="setup-terminal__input-wrap">
-                        <input 
+                        <input
                           placeholder="Near elevator, blue pillar, etc."
                           value={session.note}
                           onChange={(e) => dispatch({ type: 'SET_NOTE', payload: e.target.value })}
@@ -149,8 +163,8 @@ export const MainDashboard: React.FC = () => {
                   <div className="registry-console__header">
                     <div className="registry-console__title">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="var(--accent-cyan)" strokeWidth="2"/>
-                        <circle cx="12" cy="10" r="3" stroke="var(--accent-cyan)" strokeWidth="2"/>
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="var(--accent-cyan)" strokeWidth="2" />
+                        <circle cx="12" cy="10" r="3" stroke="var(--accent-cyan)" strokeWidth="2" />
                       </svg>
                       Location Registry
                     </div>
@@ -164,7 +178,7 @@ export const MainDashboard: React.FC = () => {
                     <div className="registry-console__row">
                       <div className="registry-console__field">
                         <label>Level / Floor</label>
-                        <input 
+                        <input
                           placeholder="e.g. B2"
                           value={session.floor}
                           onChange={(e) => dispatch({ type: 'SET_FLOOR', payload: e.target.value })}
@@ -173,7 +187,7 @@ export const MainDashboard: React.FC = () => {
                       </div>
                       <div className="registry-console__field">
                         <label>Zone / Bay</label>
-                        <input 
+                        <input
                           placeholder="e.g. A14"
                           value={session.zone}
                           onChange={(e) => dispatch({ type: 'SET_ZONE', payload: e.target.value })}
@@ -181,10 +195,10 @@ export const MainDashboard: React.FC = () => {
                         />
                       </div>
                     </div>
-                    
+
                     <div className="registry-console__field">
                       <label>Identification Note</label>
-                      <input 
+                      <input
                         placeholder="Update landmark or pillar details…"
                         value={session.note}
                         onChange={(e) => dispatch({ type: 'SET_NOTE', payload: e.target.value })}

@@ -2,7 +2,7 @@
   "name": "ParkIt",
   "short_name": "ParkIt",
   "description": "Remember where you parked, always.",
-  "start_url": "/",
+  "start_url": ".",
   "display": "standalone",
   "background_color": "#0d1411",
   "theme_color": "#0d1411",
@@ -30,7 +30,7 @@
       "name": "Park Here Now",
       "short_name": "Park",
       "description": "Instantly save your parking location",
-      "url": "/?action=park",
+      "url": "./?action=park",
       "icons": [
         {
           "src": "icon-192.png",
@@ -42,7 +42,7 @@
       "name": "Find My Car",
       "short_name": "Navigate",
       "description": "Navigate back to your parked car",
-      "url": "/?action=navigate",
+      "url": "./?action=navigate",
       "icons": [
         {
           "src": "icon-192.png",

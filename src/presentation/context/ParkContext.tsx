@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { ParkState } from '../../core/models/ParkState';
 import { ParkAction, useParkReducer } from '../../core/hooks/useParkReducer';
 import { GeoService } from '../../data/services/GeoService';
+import { isDemo } from '../../data/services/DemoWalk';
 import { findPlace } from '../../data/services/PlaceService';
 import { NotificationService } from '../../core/utils/notifications';
 
@@ -30,6 +31,7 @@ export function ParkProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const check = async (): Promise<ParkState['locationPermission']> => {
+      if (isDemo) return 'granted';
       try {
         const native = Capacitor.getPlatform() !== 'web';
         if (!native && !navigator.permissions) return 'prompt';

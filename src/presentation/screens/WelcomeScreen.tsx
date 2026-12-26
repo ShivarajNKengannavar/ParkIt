@@ -1,4 +1,5 @@
 import React from 'react';
+import { Capacitor } from '@capacitor/core';
 import { useParkContext } from '../../core/hooks/useParkContext';
 import { Wordmark } from '../brand/Logo';
 
@@ -20,6 +21,7 @@ export const WelcomeScreen: React.FC<{ onSkip: () => void }> = ({ onSkip }) => {
           {isLocating ? 'Finding you' : denied ? 'Try again' : 'Allow location'}
         </button>
         <button type="button" className="button button--clear" onClick={onSkip}>Carry on without it</button>
+        {Capacitor.getPlatform() === 'web' && <a className="link" href="?demo">Watch a demo walk instead</a>}
         <p className="hint">
           {denied && error ? error : 'Your spots are kept on this phone. With internet on, the position is sent to OpenStreetMap to look up the street name and map.'}
         </p>

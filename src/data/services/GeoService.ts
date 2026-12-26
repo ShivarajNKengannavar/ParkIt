@@ -1,6 +1,7 @@
 import { Geolocation, Position } from '@capacitor/geolocation';
 import { Capacitor } from '@capacitor/core';
 import { Coordinates } from '../../core/models/ParkState';
+import { DemoWalk, isDemo } from './DemoWalk';
 
 export type GeoResult =
   | { ok: true; coords: Coordinates }
@@ -18,6 +19,7 @@ const toCoordinates = (pos: Position | GeolocationPosition): Coordinates => ({
 export const GeoService = {
   /** One reading. It never invents a position: a wrong spot is worse than none. */
   async requestPosition(): Promise<GeoResult> {
+    if (isDemo) return { ok: true, coords: DemoWalk.now().coords };
     try {
       if (Capacitor.getPlatform() !== 'web') {
         const now = await Geolocation.checkPermissions();
@@ -44,6 +46,7 @@ export const GeoService = {
 
   /** Follow your position. Returns the function that stops it. */
   watch(onMove: (coords: Coordinates) => void): () => void {
+    if (isDemo) return DemoWalk.follow((at) => onMove(at.coords));
     let stopped = false;
     let id: string | null = null;
     Geolocation.watchPosition({ enableHighAccuracy: true, timeout: 15000, maximumAge: 2000 }, (pos) => {

@@ -1,118 +1,78 @@
-<p align="center">
-  <img src="docs/parkit-logo.svg" alt="ParkIt" width="420" />
-</p>
+<div align="center">
 
-<p align="center"><strong>Park. Find. Go.</strong></p>
+<a href="https://shivarajnkengannavar.github.io/ParkIt/?demo"><img src="docs/opening.gif" alt="A car drives in at night, paints a P behind it and parks inside. The P lights up and becomes the ParkIt logo." width="760" /></a>
 
-ParkIt remembers where you parked and points you back to your car, even with no internet.
+### Never lose your car again, even with no signal.
+
+**[Try the live demo](https://shivarajnkengannavar.github.io/ParkIt/?demo)** &nbsp;·&nbsp; [Open the app](https://shivarajnkengannavar.github.io/ParkIt/) &nbsp;·&nbsp; [Build it for Android](ANDROID_SETUP.md)
+
+[![Tests](https://github.com/ShivarajNKengannavar/ParkIt/actions/workflows/demo.yml/badge.svg)](https://github.com/ShivarajNKengannavar/ParkIt/actions/workflows/demo.yml)
+
+</div>
+
+ParkIt remembers where you parked and points you back to your car. One tap saves the spot on your phone. Later, a big arrow turns towards the car and counts down the metres.
+
+<img src="docs/screens.png" alt="Four ParkIt screens: park, parked in bay B2 A14, an arrow pointing to the car 210 m away, and your cars" width="100%" />
+
+<sub>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</sub>
+
+## Try it in 30 seconds
+
+Open the **[demo](https://shivarajnkengannavar.github.io/ParkIt/?demo)**, tap **Park here**, then **Walk away** and **Walk back**. The demo uses a pretend GPS in Bengaluru, so it works on a laptop and never asks where you are.
 
 ## What it does
 
-- **Park in one tap.** Your car drives into its bay on screen and the spot is saved on the phone.
-- **Find it again.** A big arrow turns towards your car, with the distance and a walking route on a map.
-- **Works in basements.** Where there is no GPS, save the level, bay, a note and a photo.
-- **Paid parking.** Set the time and get a reminder 10 minutes before it ends.
-- **My cars.** Pick the shape and colour of each one, and it shows up everywhere in the app.
-- **Past spots.** The last 20 are kept, with street names and photos.
-- **Share.** Send the spot to whoever is picking up the car.
+| | |
+|---|---|
+| **Park in one tap** | Saves the position on the phone. No account, no internet needed. |
+| **Find it again** | An arrow that follows the phone's compass, the distance, a night map and walking steps. |
+| **Works in basements** | No GPS? Save the level, the bay, a note and a photo. |
+| **Paid parking** | Set the time and get a reminder 10 minutes before it ends. |
+| **Nearly there** | An optional alert within 50 m of the car, while the app is open. |
+| **More than one car** | Pick each car's shape and colour, and it is drawn that way everywhere. |
+| **Past spots** | The last 20, with street names and photos. |
 
-## The opening
+## The interesting parts
 
-A car drives in, paints a P behind it and parks inside: that is the logo. The full film plays the first time and a short one after that. Add `?intro=full`, `?intro=short` or `?intro=off` to the address to choose. It is drawn in code (`src/presentation/launch`), so it works offline and has no video file.
+- **It never invents a position.** If GPS fails, ParkIt says so and asks for the level and bay. A wrong spot is worse than none. See [`GeoService.ts`](src/data/services/GeoService.ts).
+- **The arrow takes the short way round.** Turning from 350° to 10° is 20°, not 340°, and iPhones and Android phones count compass degrees in opposite directions. See [`FindScreen.tsx`](src/presentation/screens/FindScreen.tsx) and [`useHeading.ts`](src/presentation/parts/useHeading.ts).
+- **The opening is code, not a video.** The whole film is one function of time that draws an SVG, so it is sharp on every screen and works offline. See [`film.ts`](src/presentation/launch/film.ts).
 
-## Built with
+## Run it yourself
 
-React 18, TypeScript, Capacitor 8 (Android), Leaflet with OpenStreetMap, plain CSS.
+You need Node.js 22 or newer.
+
+```bash
+git clone https://github.com/ShivarajNKengannavar/ParkIt.git
+cd ParkIt
+npm install
+npm start
+```
+
+It opens at `http://localhost:3000`. Add `?demo` for the pretend GPS, or `?intro=full` to see the opening again. Run the tests with `npm test`.
+
+## How it is built
+
+React 18, TypeScript, Capacitor 8 for Android, Leaflet with OpenStreetMap, and plain CSS.
 
 ```text
 src/
   core/            state, types and helpers
-  data/            saving, GPS, routes and street names
+  data/            GPS, saving, routes, street names and the demo walk
   presentation/
     brand/         the logo
     launch/        the opening film
-    screens/       Park, Find, Past, Cars and the welcome screen
+    screens/       Park, Find, Past, Cars and Welcome
     parts/         the pieces the screens are made of
     styles/        colours, type and layout
 ```
 
----
+Every push to `main` runs the type check and the tests, then publishes the demo.
 
-## 🚀 Getting Started
+## Privacy
 
-### Prerequisites
-- **Node.js**: ≥ 18
-- **npm**: ≥ 9
+Your spots stay on your phone. There is no account and no ParkIt server. When you are online, positions are sent to OpenStreetMap services to load the map, look up the street name and work out walking steps.
 
-### Installation
+## Licence
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/ShivarajNKengannavar/ParkIt.git
-   cd parkit
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Launch the development server:**
-   ```bash
-   npm start
-   ```
-   *The app will be available at `http://localhost:3000`.*
-
----
-
-## 📱 Native Android Setup
-
-ParkIt is optimized for mobile via Capacitor.
-
-1. **Generate the production build:**
-   ```bash
-   npm run build
-   ```
-
-2. **Sync with Android project:**
-   ```bash
-   npx cap sync android
-   ```
-
-3. **Open in Android Studio:**
-   ```bash
-   npx cap open android
-   ```
-
-*For detailed permission configuration and release steps, refer to [ANDROID_SETUP.md](./ANDROID_SETUP.md).*
-
----
-
-## 🛡️ Privacy & Security
-
-- **Your spots stay on your phone.** There is no account and no ParkIt server.
-- **What goes online:** with internet on, the position is sent to OpenStreetMap services to load the map, look up the street name and work out a walking route.
-
----
-
-## 🤝 Contributing
-
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
----
-
-<p align="center">
-  Developed with ❤️ by <a href="https://github.com/ShivarajNKengannavar">Shivaraj N Kengannavar</a>
-</p>
+[MIT](LICENSE). Made by [Shivaraj N Kengannavar](https://shivarajnkengannavar.github.io/PORTFOLIO/).

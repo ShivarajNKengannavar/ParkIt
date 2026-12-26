@@ -1,5 +1,5 @@
-// OSRM — Open Source Routing Machine
-// Free, no API key, runs on OSM data
+// OSRM, run for walkers by the German OpenStreetMap group. (The main OSRM demo only knows car routes.)
+// Free, no key needed
 // Docs: https://project-osrm.org/docs/v5.5.1/api/
 
 export interface RoutePoint {
@@ -23,7 +23,7 @@ export interface RouteStep {
 
 export type RoutingResult = RouteResult | { ok: false; error: string };
 
-const OSRM_BASE = 'https://router.project-osrm.org/route/v1';
+const OSRM_BASE = 'https://routing.openstreetmap.de/routed-foot/route/v1';
 
 export const RoutingService = {
   async getWalkingRoute(from: RoutePoint, to: RoutePoint): Promise<RoutingResult> {

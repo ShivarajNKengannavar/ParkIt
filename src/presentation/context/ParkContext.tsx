@@ -1,16 +1,21 @@
-import React, { createContext, ReactNode, useEffect, useRef } from 'react';
+import React, { createContext, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Geolocation } from '@capacitor/geolocation';
+import { Capacitor } from '@capacitor/core';
 import { ParkState } from '../../core/models/ParkState';
 import { ParkAction, useParkReducer } from '../../core/hooks/useParkReducer';
 import { GeoService } from '../../data/services/GeoService';
+import { findPlace } from '../../data/services/PlaceService';
 import { NotificationService } from '../../core/utils/notifications';
-import { haversineDistance } from '../../core/utils/geoMath';
+
+/** You get one alert inside this many metres, and another only after walking well away again. */
+export const NEAR = 50;
+const FAR_AGAIN = 90;
 
 interface ParkContextValue {
   state: ParkState;
   dispatch: React.Dispatch<ParkAction>;
   requestLocation: () => Promise<void>;
-  handlePark: () => void;
+  handlePark: () => Promise<void>;
   handleClear: () => void;
 }
 
@@ -18,114 +23,92 @@ export const ParkContext = createContext<ParkContextValue | null>(null);
 
 export function ParkProvider({ children }: { children: ReactNode }) {
   const { state, dispatch } = useParkReducer();
-  const watchIdRef = useRef<number | null>(null);
-  const timerRef   = useRef<ReturnType<typeof setInterval> | null>(null);
+  const { session, locationPermission, userCurrentCoords, distanceToCarMetres, geofenceActive, isOnline } = state;
+  const [visible, setVisible] = useState(!document.hidden);
+  const alerted = useRef(false);
+  const parking = useRef(false);
 
   useEffect(() => {
-    const checkInitPermissions = async () => {
+    const check = async (): Promise<ParkState['locationPermission']> => {
       try {
-        const permissions = await Geolocation.checkPermissions();
-        if (permissions.location === 'granted') {
-          dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'granted' });
-        } else if (permissions.location === 'prompt') {
-          dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'prompt' });
-        } else {
-          dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'denied' });
-        }
-      } catch (e) {}
+        const native = Capacitor.getPlatform() !== 'web';
+        if (!native && !navigator.permissions) return 'prompt';
+        const now = native
+          ? (await Geolocation.checkPermissions()).location
+          : (await navigator.permissions.query({ name: 'geolocation' })).state;
+        return now === 'granted' || now === 'denied' ? now : 'prompt';
+      } catch { return 'prompt'; }
     };
-    checkInitPermissions();
+    check().then((payload) => dispatch({ type: 'SET_LOCATION_PERMISSION', payload }));
   }, [dispatch]);
 
-  // ── Geolocation helpers ──────────────────────
-  const requestLocation = async () => {
+  useEffect(() => {
+    const change = () => setVisible(!document.hidden);
+    document.addEventListener('visibilitychange', change);
+    return () => document.removeEventListener('visibilitychange', change);
+  }, []);
+
+  // Follow your position while the app is on screen
+  useEffect(() => {
+    if (locationPermission !== 'granted' || !visible) return;
+    return GeoService.watch((payload) => dispatch({ type: 'SET_USER_COORDS', payload }));
+  }, [locationPermission, visible, dispatch]);
+
+  const requestLocation = useCallback(async () => {
     dispatch({ type: 'SET_LOCATING', payload: true });
-    dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'requesting' });
     dispatch({ type: 'SET_ERROR', payload: null });
-    
     const result = await GeoService.requestPosition();
     dispatch({ type: 'SET_LOCATING', payload: false });
-    
     if (result.ok) {
       dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'granted' });
-      dispatch({ type: 'SET_COORDINATES', payload: result.coords });
-      dispatch({ type: 'SET_ERROR', payload: null });
+      dispatch({ type: 'SET_USER_COORDS', payload: result.coords });
     } else {
-      // Only set to denied if it's actually a permission issue
-      if (result.error.toLowerCase().includes('permission') || result.error.toLowerCase().includes('denied')) {
-        dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'denied' });
-      } else {
-        dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'unknown' });
-      }
+      // No signal is not a refusal: let you into the app anyway
+      dispatch({ type: 'SET_LOCATION_PERMISSION', payload: result.denied ? 'denied' : 'granted' });
       dispatch({ type: 'SET_ERROR', payload: result.error });
     }
-  };
+  }, [dispatch]);
 
-  const handlePark = async () => {
+  const handlePark = useCallback(async () => {
+    if (parking.current) return;
+    parking.current = true;
     dispatch({ type: 'SET_SAVING', payload: true });
-    if (!state.session.coordinates) await requestLocation();
-    dispatch({ type: 'PARK' });
-    NotificationService.requestPermission();
-  };
-
-  const handleClear = () => dispatch({ type: 'CLEAR' });
-
-  // ── Geofence watcher ─────────────────────────
-  useEffect(() => {
-    if (!state.geofenceActive || !state.session.coordinates) {
-      if (watchIdRef.current !== null) {
-        navigator.geolocation.clearWatch(watchIdRef.current);
-        watchIdRef.current = null;
-      }
-      return;
+    dispatch({ type: 'SET_ERROR', payload: null });
+    const age = Date.now() - (userCurrentCoords?.timestamp ?? 0);
+    let coords = userCurrentCoords && age < 10000 && (userCurrentCoords.accuracy ?? 99) < 25 ? userCurrentCoords : null;
+    if (!coords) {
+      const result = await GeoService.requestPosition();
+      // The last reading is still good for a minute, for example just after driving underground
+      coords = result.ok ? result.coords : age < 60000 ? userCurrentCoords : null;
     }
-    watchIdRef.current = navigator.geolocation.watchPosition(
-      (pos) => {
-        const userCoords = { 
-          lat: pos.coords.latitude, 
-          lon: pos.coords.longitude,
-          altitude: pos.coords.altitude,
-          heading: pos.coords.heading,
-          accuracy: pos.coords.accuracy
-        };
-        dispatch({ type: 'SET_USER_COORDS', payload: userCoords });
-        const car = state.session.coordinates!;
-        const dist = haversineDistance(userCoords.lat, userCoords.lon, car.lat, car.lon);
-        dispatch({ type: 'SET_DISTANCE', payload: Math.round(dist) });
-        if (dist < 50) {
-          NotificationService.fire('🅿️ Almost there!', `Your car is ${Math.round(dist)}m away.`);
-        }
-      },
-      () => {},
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
-    );
-    return () => {
-      if (watchIdRef.current !== null) navigator.geolocation.clearWatch(watchIdRef.current);
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.geofenceActive, state.session.coordinates]);
+    dispatch({ type: 'PARK', payload: coords });
+    parking.current = false;
+  }, [dispatch, userCurrentCoords]);
 
-  // ── Parking timer alert ──────────────────────
+  const handleClear = useCallback(() => dispatch({ type: 'CLEAR' }), [dispatch]);
+
+  const parked = session.status === 'Parked';
+  const { coordinates, place, expiryTime } = session;
+
+  // Look the street up once, when there is internet
   useEffect(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    const { parkedAt, timerAlertMinutes, timerAlertFired, status } = state.session;
-    if (status !== 'Parked' || !parkedAt || !timerAlertMinutes || timerAlertFired) return;
+    if (!parked || !coordinates || place || !isOnline) return;
+    let gone = false;
+    findPlace(coordinates).then((payload) => { if (!gone && payload) dispatch({ type: 'SET_PLACE', payload }); });
+    return () => { gone = true; };
+  }, [parked, coordinates, place, isOnline, dispatch]);
 
-    timerRef.current = setInterval(() => {
-      const elapsedMin = (Date.now() - parkedAt) / 60_000;
-      if (elapsedMin >= timerAlertMinutes) {
-        NotificationService.fire(
-          '⏰ Parking Timer',
-          `You've been parked for ${timerAlertMinutes} minutes!`
-        );
-        dispatch({ type: 'SET_TIMER_ALERT_FIRED' });
-        if (timerRef.current) clearInterval(timerRef.current);
-      }
-    }, 30_000);
+  useEffect(() => {
+    NotificationService.setMeter(parked ? expiryTime : null);
+  }, [parked, expiryTime]);
 
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.session.parkedAt, state.session.timerAlertMinutes, state.session.timerAlertFired]);
+  useEffect(() => {
+    if (!geofenceActive || distanceToCarMetres === null || distanceToCarMetres > FAR_AGAIN) alerted.current = false;
+    else if (distanceToCarMetres <= NEAR && !alerted.current) {
+      alerted.current = true;
+      NotificationService.nearCar(distanceToCarMetres);
+    }
+  }, [geofenceActive, distanceToCarMetres]);
 
   return (
     <ParkContext.Provider value={{ state, dispatch, requestLocation, handlePark, handleClear }}>

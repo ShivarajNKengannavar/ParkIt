@@ -1,0 +1,68 @@
+/* ParkIt: asphalt, white paint, road-sign green and a painted kerb. Read outdoors, one-handed. */
+:root {
+  --asphalt: #262e2b;
+  --ink: #0b1f17;
+  --soft: #4a5a53;
+  --paper: #f4f7f0;
+  --line: #cfd8d0;
+  --green: #2be07f;
+  --deep: #0a7a40;
+  --red: #b3261e;
+  --amber: #ffc94d;
+  --font: 'Overpass Variable', system-ui, sans-serif;
+  --tabs: calc(68px + env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--asphalt); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 500 17px/1.45 var(--font); color: var(--ink); }
+h1, h2, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1 { font-size: clamp(32px, 9.4vw, 40px); line-height: 1.04; font-weight: 850; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font-size: 21px; line-height: 1.2; font-weight: 800; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
+
+.app { position: relative; max-width: 480px; min-height: 100dvh; margin: 0 auto; background: var(--paper); font-family: var(--font); }
+.screen { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: var(--tabs); }
+
+/* Top line */
+.top { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(16px + env(safe-area-inset-top)) 20px 0; pointer-events: none; }
+.top__logo { height: 36px; color: var(--ink); }
+.top--park .top__logo { color: var(--paper); }
+.top__offline { padding: 5px 10px 3px; border-radius: 4px; background: var(--amber); color: var(--ink); font-weight: 750; font-size: 15px; }
+
+/* The bays */
+.bays { flex: none; display: block; width: 100%; height: min(52dvh, 460px); min-height: 270px; background: var(--asphalt); }
+.bays--parked { height: min(47dvh, 410px); }
+.bays__paint { font-family: var(--font); font-weight: 850; opacity: 0.95; }
+.bays__yours { opacity: 0; transition: opacity 0.5s 0.9s; }
+.bays--parked .bays__yours { opacity: 1; }
+.bays__car { offset-path: path('M-80 340H95C160 340 195 318 195 262V146'); offset-rotate: auto 90deg; offset-distance: 38%; transition: offset-distance 1.5s cubic-bezier(0.45, 0, 0.15, 1); }
+.bays--parked .bays__car { offset-distance: 100%; }
+.bays--parked .bays__beam { animation: lock 0.7s 1.5s both; }
+@keyframes lock { 0%, 25%, 50%, 100% { opacity: 0; } 10%, 40% { opacity: 1; } }
+
+/* The kerb: painted black and white, as on any street here */
+.kerb { flex: none; height: 12px; background: repeating-linear-gradient(90deg, #111614 0 30px, #fff 30px 60px); box-shadow: 0 -3px 0 #8e9a94; }
+
+.sheet { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 24px 20px 28px; background: var(--paper); }
+.sheet--full { padding-top: calc(82px + env(safe-area-inset-top)); }
+.lead { color: var(--soft); font-size: 18px; }
+.hint { color: var(--soft); font-size: 16px; }
+.notice { padding: 13px 16px 11px; border-radius: 8px; background: #ffe9b3; font-weight: 650; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row--even > * { flex: 1 1 0; min-width: 0; }
+.block { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; padding-top: 24px; border-top: 2px solid var(--line); }
+.block--first { margin: 0; padding: 0; border: 0; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 5px 18px 2px; border: 2px solid transparent; border-radius: 10px; background: none; font-size: 18px; font-weight: 750; line-height: 1.15; text-align: center; text-decoration: none; color: var(--ink); transition: transform 0.12s; }
+.button:active { transform: scale(0.98); }
+.button:disabled { opacity: 0.6; cursor: default; }
+.button--main { min-height: 66px; background: var(--green); font-size: 22px; font-weight: 850; }
+.row .button--main { min-height: 54px; font-size: 18px; }
+.button--ink { background: var(--ink); color: var(--paper); }
+.button--line { border-color: var(--ink); }
+.link { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; font-size: 17px; font-weight: 750; color: var(--deep); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.link--red { color: var(--red); }

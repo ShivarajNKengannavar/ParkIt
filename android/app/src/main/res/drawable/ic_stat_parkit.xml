@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One-colour mark, for themed icons and notifications. Same shapes as src/presentation/brand/mark.ts -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:translateX="1.83" android:translateY="0.41" android:scaleX="0.19" android:scaleY="0.19">
+        <path android:pathData="M14 44A38 38 0 1 1 52 82C36 82 26 96 14 116ZM30 44A22 22 0 1 0 74 44A22 22 0 1 0 30 44Z" android:fillType="evenOdd" android:fillColor="#ffffff" />
+        <path android:pathData="M46 28H58A3.5 3.5 0 0 1 61.5 31.5V56.5A3.5 3.5 0 0 1 58 60H46A3.5 3.5 0 0 1 42.5 56.5V31.5A3.5 3.5 0 0 1 46 28Z" android:fillColor="#ffffff" />
+    </group>
+</vector>

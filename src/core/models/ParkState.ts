@@ -28,10 +28,9 @@ export interface ParkSession {
   parkedAt: number | null;
   updatedAt: number;
   vehicleId: string | null;
-  timerAlertMinutes: number | null; // null = no alert
-  timerAlertFired: boolean;
+  /** Street name, looked up once after parking. */
+  place?: string | null;
   expiryTime:  number | null;
-  expiryFired: boolean;
 }
 
 export interface HistoryEntry {
@@ -43,6 +42,7 @@ export interface HistoryEntry {
   note: string;
   parkedAt: number;
   clearedAt: number;
+  place?: string | null;
   vehicleId: string | null;
 }
 
@@ -65,7 +65,7 @@ export const DEFAULT_VEHICLE: VehicleProfile = {
   id: 'default',
   name: 'My Car',
   plate: '',
-  color: '#32FD00',
+  color: '#f4f7f0',
   icon: '🚗',
 };
 
@@ -80,10 +80,7 @@ export const EMPTY_SESSION: ParkSession = {
   parkedAt: null,
   updatedAt: Date.now(),
   vehicleId: null,
-  timerAlertMinutes: null,
-  timerAlertFired: false,
   expiryTime: null,
-  expiryFired: false,
 };
 
 export const INITIAL_STATE: ParkState = {

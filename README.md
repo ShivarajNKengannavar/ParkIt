@@ -1,75 +1,39 @@
-# ParkIt 🅿️
-
 <p align="center">
-  <img src="public/ParkIt-Logo.png" alt="ParkIt Logo" width="200"/>
+  <img src="docs/parkit-logo.svg" alt="ParkIt" width="420" />
 </p>
 
-<p align="center">
-  <strong>The Ultimate Offline-First Parking Micro-Utility</strong>
-</p>
+<p align="center"><strong>Park. Find. Go.</strong></p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
-  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Capacitor-119EFF?style=for-the-badge&logo=capacitor&logoColor=white" alt="Capacitor" />
-  <img src="https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white" alt="Leaflet" />
-</p>
+ParkIt remembers where you parked and points you back to your car, even with no internet.
 
----
+## What it does
 
-## 🌟 Overview
+- **Park in one tap.** Your car drives into its bay on screen and the spot is saved on the phone.
+- **Find it again.** A big arrow turns towards your car, with the distance and a walking route on a map.
+- **Works in basements.** Where there is no GPS, save the level, bay, a note and a photo.
+- **Paid parking.** Set the time and get a reminder 10 minutes before it ends.
+- **My cars.** Pick the shape and colour of each one, and it shows up everywhere in the app.
+- **Past spots.** The last 20 are kept, with street names and photos.
+- **Share.** Send the spot to whoever is picking up the car.
 
-**ParkIt** is a high-fidelity, offline-first parking assistant designed to eliminate the stress of forgetting where you parked. Built with a premium **Dark Glassmorphism UI**, it combines advanced navigation, geofencing, AR-driven bearings, and session history into a single, lightning-fast micro-utility.
+## The opening
 
-Whether you're in a multi-story parking garage or a crowded city street, ParkIt ensures you always find your way back to your vehicle—even without an active internet connection.
+A car drives in, paints a P behind it and parks inside: that is the logo. The full film plays the first time and a short one after that. Add `?intro=full`, `?intro=short` or `?intro=off` to the address to choose. It is drawn in code (`src/presentation/launch`), so it works offline and has no video file.
 
----
+## Built with
 
-## ✨ Key Features
-
-### 🛠️ Core Utility
-- **One-Tap Parking**: Toggle between "Searching" and "Parked" states with persistent session tracking.
-- **Precision GPS**: High-accuracy location capture with built-in permission management.
-- **Visual Memory**: Capture pillar photos, floor numbers, and zone notes directly within the app.
-- **Offline Intelligence**: Full functionality with zero connectivity—all data is stored locally.
-
-### 🚀 Advanced Capabilities
-- **🕒 Parking Timer**: Live elapsed counter with configurable alerts (30/60/90/120min) and native notifications.
-- **🧭 AR Compass**: Real-time rotating bearing arrow pointing exactly toward your parked car using device orientation.
-- **🗺️ Interactive Maps**: Dark-themed OpenStreetMap/Leaflet integration for visual navigation.
-- **🔔 Geofence Alerts**: Background distance tracking that notifies you when you're within 50m of your car.
-- **🚗 Vehicle Profiles**: Manage multiple vehicles with custom icons, plates, and colors.
-- **📜 Session History**: Auto-archived logs of your last 20 parking sessions with coordinates and photos.
-- **📲 Smart Sharing**: Instantly share your location via WhatsApp, OSM links, or native share sheets.
-
----
-
-## 🛠️ Technology Stack
-
-| Layer | Technology |
-|---|---|
-| **Frontend** | React 18, TypeScript |
-| **Styling** | Vanilla CSS (Premium Glassmorphism) |
-| **Native Bridge** | Capacitor 8 |
-| **Mapping** | Leaflet.js & OpenStreetMap |
-| **Icons** | Lucide React |
-| **Storage** | LocalStorage / IndexedDB (Offline-First) |
-
----
-
-## 📂 Project Architecture
+React 18, TypeScript, Capacitor 8 (Android), Leaflet with OpenStreetMap, plain CSS.
 
 ```text
 src/
-├── core/                # Domain logic, types, and hooks
-│   ├── models/          # Type definitions
-│   └── hooks/           # Business logic & state management
-├── data/                # Data persistence layer
-│   └── storage/         # LocalStorage services
-└── presentation/        # UI components and styling
-    ├── components/      # Modular UI elements
-    ├── context/         # React Context providers
-    └── styles/          # Global design system
+  core/            state, types and helpers
+  data/            saving, GPS, routes and street names
+  presentation/
+    brand/         the logo
+    launch/        the opening film
+    screens/       Park, Find, Past, Cars and the welcome screen
+    parts/         the pieces the screens are made of
+    styles/        colours, type and layout
 ```
 
 ---
@@ -126,8 +90,8 @@ ParkIt is optimized for mobile via Capacitor.
 
 ## 🛡️ Privacy & Security
 
-- **Zero Data Harvesting**: Your location data never leaves your device.
-- **No API Keys Required**: Uses OpenStreetMap, avoiding reliance on paid or tracking-heavy services like Google Maps.
+- **Your spots stay on your phone.** There is no account and no ParkIt server.
+- **What goes online:** with internet on, the position is sent to OpenStreetMap services to load the map, look up the street name and work out a walking route.
 
 ---
 

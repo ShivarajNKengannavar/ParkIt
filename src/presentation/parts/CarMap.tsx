@@ -9,7 +9,7 @@ import { BAY, CAR_BODY, CAR_GLASS, MARK } from '../brand/mark';
 
 const carPin = L.divIcon({
   className: 'pin',
-  html: `<svg viewBox="10 2 84 118" width="44" height="62"><path d="${MARK}" fill="#0b1f17" stroke="#0b1f17" stroke-width="4"/><circle cx="${BAY.x}" cy="${BAY.y}" r="${BAY.r}" fill="#2be07f"/><g transform="translate(${BAY.x} ${BAY.y})"><path d="${CAR_BODY}" fill="#0b1f17"/><path d="${CAR_GLASS}" fill="#2be07f"/></g></svg>`,
+  html: `<svg viewBox="10 2 84 118" width="44" height="62"><path d="${MARK}" fill="#2be07f" stroke="#2be07f" stroke-width="4"/><circle cx="${BAY.x}" cy="${BAY.y}" r="${BAY.r}" fill="#0d1411"/><g transform="translate(${BAY.x} ${BAY.y})"><path d="${CAR_BODY}" fill="#fff"/><path d="${CAR_GLASS}" fill="#0d1411"/></g></svg>`,
   iconSize: [44, 62],
   iconAnchor: [3, 60],
 });
@@ -50,14 +50,14 @@ export const CarMap: React.FC = () => {
   };
 
   return (
-    <section className="block block--first">
+    <section className="block block--plain">
       <div className="map">
         <MapContainer center={carAt} zoom={17} zoomControl={false} scrollWheelZoom={false}>
           <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19}
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
           {route
-            ? <Polyline positions={route.coordinates} pathOptions={{ color: '#0c8f4c', weight: 6 }} />
-            : youAt && <Polyline positions={[youAt, carAt]} pathOptions={{ color: '#0c8f4c', weight: 5, dashArray: '1 11' }} />}
+            ? <Polyline positions={route.coordinates} pathOptions={{ color: '#2be07f', weight: 6 }} />
+            : youAt && <Polyline positions={[youAt, carAt]} pathOptions={{ color: '#2be07f', weight: 5, dashArray: '1 11' }} />}
           <Marker position={carAt} icon={carPin} alt="Your car" />
           {youAt && <Marker position={youAt} icon={youDot} alt="You" />}
           <Fit points={youAt ? [youAt, carAt] : [carAt]} when={`${!!route} ${reach}`} />

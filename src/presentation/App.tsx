@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CarFront, CircleParking, History, Navigation } from 'lucide-react';
+import { CarFront, CircleParking, History, Navigation, Play } from 'lucide-react';
 import { useParkContext } from '../core/hooks/useParkContext';
 import { Wordmark } from './brand/Logo';
 import { introMode, IntroMode, LaunchFilm } from './launch/LaunchFilm';
@@ -43,14 +43,17 @@ export const App: React.FC = () => {
       {ready ? (
         <>
           <header className={`top top--${tab}`}>
-            <Wordmark className="top__logo" />
+            <button type="button" className="top__play" onClick={() => setFilm('full')} aria-label="Play the opening">
+              <Wordmark className="top__logo" />
+              <i aria-hidden="true"><Play size={13} fill="currentColor" /></i>
+            </button>
             {!isOnline && <span className="top__offline">Offline</span>}
           </header>
           {tab === 'park' && <ParkScreen onFind={() => open('find')} onCars={() => open('cars')} />}
           {tab === 'find' && <FindScreen onPark={() => open('park')} />}
           {tab === 'past' && <PastScreen />}
           {tab === 'cars' && <CarsScreen onReplay={() => setFilm('full')} />}
-          <nav className="tabs" aria-label="Main">
+          <nav className="tabs" aria-label="Main" style={{ '--at': TABS.findIndex((t) => t.id === tab) } as React.CSSProperties}>
             {TABS.map(({ id, label, Icon }) => (
               <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => open(id)}>
                 <Icon size={24} aria-hidden="true" />{label}

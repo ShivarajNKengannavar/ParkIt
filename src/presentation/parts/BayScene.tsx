@@ -11,8 +11,8 @@ export const BayScene: React.FC<{ parked: boolean; vehicle: VehicleProfile; floo
   return (
     <svg
       className={`bays ${parked ? 'bays--parked' : ''}`}
-      viewBox="0 -22 390 422"
-      preserveAspectRatio="xMidYMin slice"
+      viewBox="0 -40 390 462"
+      preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label={parked ? `${vehicle.name} is parked` : 'An empty parking bay'}
     >
@@ -22,16 +22,25 @@ export const BayScene: React.FC<{ parked: boolean; vehicle: VehicleProfile; floo
             <circle key={i} cx={(i * 37.7) % 90} cy={(i * 53.3) % 90} r={0.5 + (i % 3) * 0.3} fill={i % 3 ? '#35403b' : '#1a211e'} />
           ))}
         </pattern>
-        <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#fff6d6" stopOpacity="0.6" />
-          <stop offset="1" stopColor="#fff6d6" stopOpacity="0" />
-        </linearGradient>
+        <radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="0" cy="-34" r="165">
+          <stop offset="0" stopColor="#fff3cc" stopOpacity="0.75" />
+          <stop offset="0.4" stopColor="#fff3cc" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#fff3cc" stopOpacity="0" />
+        </radialGradient>
+        {/* A lamp above the middle bay, and the night around it */}
+        <radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="195" cy="130" r="330">
+          <stop offset="0" stopColor="#0d1411" stopOpacity="0" />
+          <stop offset="0.35" stopColor="#0d1411" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#0d1411" stopOpacity="0.94" />
+        </radialGradient>
+        <radialGradient id="taken" gradientUnits="userSpaceOnUse" cx="195" cy="146" r="150">
+          <stop offset="0" stopColor="#2be07f" stopOpacity="0.85" />
+          <stop offset="0.5" stopColor="#2be07f" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#2be07f" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <rect x="-600" y="-300" width="1600" height="1000" fill="#262e2b" />
+      <rect x="-600" y="-300" width="1600" height="1000" fill="#333e39" />
       <rect x="-600" y="-300" width="1600" height="1000" fill="url(#grit)" />
-
-      {/* Your bay lights up when it is taken */}
-      <rect className="bays__yours" x="137" y="60" width="116" height="172" fill="#2be07f" />
 
       <g stroke="#f4f7f0" strokeWidth="5" strokeLinecap="butt">
         {[-341, -221, -101, 19, 135, 255, 371, 491, 611, 731].map((x) => <path key={x} d={`M${x} 56V234`} opacity="0.92" />)}
@@ -48,6 +57,14 @@ export const BayScene: React.FC<{ parked: boolean; vehicle: VehicleProfile; floo
       <g transform="translate(-41 148)"><CarTop icon="🚐" color="#c9d1cc" /></g>
       <g transform="translate(431 148)"><CarTop icon="🚗" color="#4a5852" /></g>
 
+      <rect x="-600" y="-300" width="1600" height="1000" fill="url(#lamp)" />
+
+      {/* Green light under your car once it is parked */}
+      <g className="bays__yours">
+        <circle cx="195" cy="146" r="150" fill="url(#taken)" />
+        <path d="M137 56V234M253 56V234" stroke="#8dffc4" strokeWidth="5" />
+      </g>
+
       {/* Road lettering, stretched the way it is painted on a real road */}
       <text
         className="bays__paint"
@@ -60,7 +77,7 @@ export const BayScene: React.FC<{ parked: boolean; vehicle: VehicleProfile; floo
       </text>
 
       <g className="bays__car">
-        <path className="bays__beam" d="M-20 -42L-46 -150H0L-6 -42ZM20 -42L46 -150H0L6 -42Z" fill="url(#beam)" />
+        <path className="bays__beam" d="M-21 -40L-62 -190H8L-7 -40ZM21 -40L62 -190H-8L7 -40Z" fill="url(#beam)" />
         <CarTop icon={vehicle.icon} color={vehicle.color} lights={!parked} />
       </g>
     </svg>

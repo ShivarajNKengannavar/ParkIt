@@ -1,0 +1,20 @@
+{
+  "files": {
+    "main.css": "/ParkIt/static/css/main.c188bc50.css",
+    "main.js": "/ParkIt/static/js/main.67b5d9d0.js",
+    "static/js/73.48355099.chunk.js": "/ParkIt/static/js/73.48355099.chunk.js",
+    "static/js/801.fa6c0005.chunk.js": "/ParkIt/static/js/801.fa6c0005.chunk.js",
+    "static/js/722.cbe318e9.chunk.js": "/ParkIt/static/js/722.cbe318e9.chunk.js",
+    "static/media/overpass-latin-ext-wght-normal.woff2": "/ParkIt/static/media/overpass-latin-ext-wght-normal.6a7c10d42117b390764c.woff2",
+    "static/media/overpass-latin-wght-normal.woff2": "/ParkIt/static/media/overpass-latin-wght-normal.d255c206a28dc924779b.woff2",
+    "static/media/overpass-extra-wght-normal.woff2": "/ParkIt/static/media/overpass-extra-wght-normal.20d82e680a1cdac90f44.woff2",
+    "static/media/overpass-cyrillic-wght-normal.woff2": "/ParkIt/static/media/overpass-cyrillic-wght-normal.16754f4dfa254354af0f.woff2",
+    "static/media/overpass-cyrillic-ext-wght-normal.woff2": "/ParkIt/static/media/overpass-cyrillic-ext-wght-normal.928b9da9f66376a74325.woff2",
+    "static/media/overpass-vietnamese-wght-normal.woff2": "/ParkIt/static/media/overpass-vietnamese-wght-normal.4c534d45ce845a2116ab.woff2",
+    "index.html": "/ParkIt/index.html"
+  },
+  "entrypoints": [
+    "static/css/main.c188bc50.css",
+    "static/js/main.67b5d9d0.js"
+  ]
+}

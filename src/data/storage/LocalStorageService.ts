@@ -1,4 +1,8 @@
+import { isDemo } from '../services/DemoWalk';
 import { ParkSession, HistoryEntry, VehicleProfile } from '../../core/models/ParkState';
+
+// The demo keeps to itself and is gone when the tab closes
+const store = isDemo ? sessionStorage : localStorage;
 
 const KEYS = {
   SESSION:  'parkit_session_v2',
@@ -9,19 +13,19 @@ const KEYS = {
 
 function read<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = store.getItem(key);
     return raw ? (JSON.parse(raw) as T) : null;
   } catch { return null; }
 }
 
 function write(key: string, val: unknown): void {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  try { store.setItem(key, JSON.stringify(val)); } catch {}
 }
 
 export const StorageService = {
   saveSession(s: ParkSession)       { write(KEYS.SESSION, s); },
   loadSession(): ParkSession | null { return read<ParkSession>(KEYS.SESSION); },
-  clearSession()                    { localStorage.removeItem(KEYS.SESSION); },
+  clearSession()                    { store.removeItem(KEYS.SESSION); },
 
   saveHistory(h: HistoryEntry[])       { write(KEYS.HISTORY, h); },
   loadHistory(): HistoryEntry[]        { return read<HistoryEntry[]>(KEYS.HISTORY) ?? []; },

@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
+import { DemoWalk, isDemo } from '../../data/services/DemoWalk';
 
 type Event = DeviceOrientationEvent & { webkitCompassHeading?: number };
 type Asks = { requestPermission?: () => Promise<string> };
 
 /** Which way the phone points, in degrees from north. Null when the phone cannot tell. */
 export function useHeading() {
-  const needsTap = typeof window.DeviceOrientationEvent !== 'undefined'
+  const needsTap = !isDemo && typeof window.DeviceOrientationEvent !== 'undefined'
     && typeof (window.DeviceOrientationEvent as unknown as Asks).requestPermission === 'function';
   const [heading, setHeading] = useState<number | null>(null);
   const [on, setOn] = useState(!needsTap);
 
   useEffect(() => {
+    if (isDemo) return DemoWalk.follow((at) => setHeading(at.heading));
     if (!on) return;
     const read = (raw: globalThis.Event) => {
       const e = raw as Event;

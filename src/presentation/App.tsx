@@ -3,6 +3,8 @@ import { CarFront, CircleParking, History, Navigation, Play } from 'lucide-react
 import { useParkContext } from '../core/hooks/useParkContext';
 import { Wordmark } from './brand/Logo';
 import { introMode, IntroMode, LaunchFilm } from './launch/LaunchFilm';
+import { DemoBar } from './parts/DemoBar';
+import { isDemo } from '../data/services/DemoWalk';
 import { CarsScreen } from './screens/CarsScreen';
 import { FindScreen } from './screens/FindScreen';
 import { ParkScreen } from './screens/ParkScreen';
@@ -39,7 +41,7 @@ export const App: React.FC = () => {
   const ready = locationPermission === 'granted' || skipped;
 
   return (
-    <div className="app">
+    <div className={`app ${isDemo ? 'app--demo' : ''}`}>
       {ready ? (
         <>
           <header className={`top top--${tab}`}>
@@ -53,6 +55,7 @@ export const App: React.FC = () => {
           {tab === 'find' && <FindScreen onPark={() => open('park')} />}
           {tab === 'past' && <PastScreen />}
           {tab === 'cars' && <CarsScreen onReplay={() => setFilm('full')} />}
+          {isDemo && <DemoBar onFind={() => open('find')} />}
           <nav className="tabs" aria-label="Main" style={{ '--at': TABS.findIndex((t) => t.id === tab) } as React.CSSProperties}>
             {TABS.map(({ id, label, Icon }) => (
               <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => open(id)}>

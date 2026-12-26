@@ -1,10 +1,11 @@
 import { useReducer, useEffect } from 'react';
 import {
-  ParkState, ParkSession, HistoryEntry, VehicleProfile,
+  Coordinates, ParkState, ParkSession, HistoryEntry, VehicleProfile,
   INITIAL_STATE, EMPTY_SESSION, DEFAULT_VEHICLE,
 } from '../models/ParkState';
 import { StorageService } from '../../data/storage/LocalStorageService';
 import { generateId } from '../utils/idGen';
+import { haversineDistance } from '../utils/geoMath';
 
 export type ParkAction =
   | { type: 'HYDRATE_ALL'; session: ParkSession | null; history: HistoryEntry[]; vehicles: VehicleProfile[]; activeVehicleId: string | null }
@@ -12,18 +13,15 @@ export type ParkAction =
   | { type: 'SET_LOCATING'; payload: boolean }
   | { type: 'SET_SAVING'; payload: boolean }
   | { type: 'SET_LOCATION_PERMISSION'; payload: ParkState['locationPermission'] }
-  | { type: 'SET_COORDINATES'; payload: ParkState['session']['coordinates'] }
   | { type: 'SET_PHOTO'; payload: string | null }
   | { type: 'SET_FLOOR'; payload: string }
   | { type: 'SET_ZONE'; payload: string }
   | { type: 'SET_NOTE'; payload: string }
   | { type: 'SET_ERROR'; payload: string | null }
-  | { type: 'SET_TIMER_ALERT'; payload: number | null }
-  | { type: 'SET_TIMER_ALERT_FIRED' }
   | { type: 'SET_GEOFENCE'; payload: boolean }
   | { type: 'SET_USER_COORDS'; payload: ParkState['userCurrentCoords'] }
-  | { type: 'SET_DISTANCE'; payload: number | null }
-  | { type: 'PARK' }
+  | { type: 'SET_PLACE'; payload: string | null }
+  | { type: 'PARK'; payload: ParkState['session']['coordinates'] }
   | { type: 'CLEAR' }
   | { type: 'DELETE_HISTORY_ENTRY'; payload: string }
   | { type: 'CLEAR_HISTORY' }
@@ -31,10 +29,15 @@ export type ParkAction =
   | { type: 'UPDATE_VEHICLE'; payload: VehicleProfile }
   | { type: 'DELETE_VEHICLE'; payload: string }
   | { type: 'SET_ACTIVE_VEHICLE'; payload: string }
-  | { type: 'SET_EXPIRY_TIME'; payload: number | null }
-  | { type: 'SET_EXPIRY_FIRED' };
+  | { type: 'SET_EXPIRY_TIME'; payload: number | null };
 
-function reducer(state: ParkState, action: ParkAction): ParkState {
+/** Metres from you to the car, or null while either is unknown. */
+function distanceTo(you: Coordinates | null, session: ParkSession): number | null {
+  if (!you || !session.coordinates || session.status !== 'Parked') return null;
+  return Math.round(haversineDistance(you.lat, you.lon, session.coordinates.lat, session.coordinates.lon));
+}
+
+export function reducer(state: ParkState, action: ParkAction): ParkState {
   switch (action.type) {
     case 'HYDRATE_ALL':
       return {
@@ -50,14 +53,17 @@ function reducer(state: ParkState, action: ParkAction): ParkState {
     case 'SET_SAVING':      return { ...state, isSaving: action.payload };
     case 'SET_ERROR':       return { ...state, error: action.payload };
     case 'SET_GEOFENCE':    return { ...state, geofenceActive: action.payload };
-    case 'SET_USER_COORDS': return { ...state, userCurrentCoords: action.payload };
-    case 'SET_DISTANCE':    return { ...state, distanceToCarMetres: action.payload };
+
+    // Where you are now. It must never touch session.coordinates, which is where the car is.
+    case 'SET_USER_COORDS':
+      return {
+        ...state,
+        userCurrentCoords: action.payload,
+        distanceToCarMetres: distanceTo(action.payload, state.session),
+      };
 
     case 'SET_LOCATION_PERMISSION':
       return { ...state, locationPermission: action.payload };
-
-    case 'SET_COORDINATES':
-      return { ...state, session: { ...state.session, coordinates: action.payload, updatedAt: Date.now() } };
 
     case 'SET_PHOTO':
       return { ...state, session: { ...state.session, photoPath: action.payload, updatedAt: Date.now() } };
@@ -66,29 +72,31 @@ function reducer(state: ParkState, action: ParkAction): ParkState {
     case 'SET_ZONE':   return { ...state, session: { ...state.session, zone: action.payload } };
     case 'SET_NOTE':   return { ...state, session: { ...state.session, note: action.payload } };
 
-    case 'SET_TIMER_ALERT':
-      return { ...state, session: { ...state.session, timerAlertMinutes: action.payload, timerAlertFired: false } };
-
-    case 'SET_TIMER_ALERT_FIRED':
-      return { ...state, session: { ...state.session, timerAlertFired: true } };
+    case 'SET_PLACE':  return { ...state, session: { ...state.session, place: action.payload } };
 
     case 'SET_EXPIRY_TIME':
-      return { ...state, session: { ...state.session, expiryTime: action.payload, expiryFired: false } };
-
-    case 'SET_EXPIRY_FIRED':
-      return { ...state, session: { ...state.session, expiryFired: true } };
+      return { ...state, session: { ...state.session, expiryTime: action.payload } };
 
     case 'PARK': {
+      // Already parked: keep the first spot
+      if (state.session.status === 'Parked') return { ...state, isSaving: false };
       const updated: ParkSession = {
         ...state.session,
         id: state.session.id || generateId(),
         status: 'Parked',
-        parkedAt: state.session.parkedAt ?? Date.now(),
+        coordinates: action.payload,
+        place: null,
+        parkedAt: Date.now(),
         updatedAt: Date.now(),
         vehicleId: state.activeVehicleId,
       };
       StorageService.saveSession(updated);
-      return { ...state, session: updated, isSaving: false };
+      return {
+        ...state,
+        session: updated,
+        isSaving: false,
+        distanceToCarMetres: distanceTo(state.userCurrentCoords, updated),
+      };
     }
 
     case 'CLEAR': {
@@ -103,6 +111,7 @@ function reducer(state: ParkState, action: ParkAction): ParkState {
             note: state.session.note,
             parkedAt: state.session.parkedAt,
             clearedAt: Date.now(),
+            place: state.session.place ?? null,
             vehicleId: state.session.vehicleId,
           }
         : null;

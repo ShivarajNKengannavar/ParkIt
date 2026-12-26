@@ -7,7 +7,7 @@
   },
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#10312D"
+    "backgroundColor": "#232B28"
   },
   "plugins": {
     "Geolocation": {
@@ -18,8 +18,7 @@
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_parkit",
-      "iconColor": "#C2E476",
-      "sound": "beep.wav"
+      "iconColor": "#0A7A40"
     }
   }
 }

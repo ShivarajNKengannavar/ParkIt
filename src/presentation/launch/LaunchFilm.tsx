@@ -4,13 +4,22 @@ import { playFilmSound } from './sound';
 import './LaunchFilm.css';
 
 const SEEN = 'parkit_intro_seen';
+const ALWAYS = 'parkit_intro_always';
 export type IntroMode = 'full' | 'short' | 'off';
 
-/** The whole film the first time, a short one after that. `?intro=full|short|off` overrides it. */
+/** Whether you asked for the whole opening every time the app starts. */
+export function introAlways(): boolean {
+  try { return localStorage.getItem(ALWAYS) === '1'; } catch { return false; }
+}
+export function setIntroAlways(on: boolean) {
+  try { if (on) localStorage.setItem(ALWAYS, '1'); else localStorage.removeItem(ALWAYS); } catch {}
+}
+
+/** The whole film the first time, or every time if you asked for that. Otherwise a short one. `?intro=full|short|off` overrides it. */
 export function introMode(): IntroMode {
   const asked = new URLSearchParams(window.location.search).get('intro');
   if (asked === 'full' || asked === 'short' || asked === 'off') return asked;
-  try { return localStorage.getItem(SEEN) ? 'short' : 'full'; } catch { return 'short'; }
+  try { return localStorage.getItem(SEEN) && !introAlways() ? 'short' : 'full'; } catch { return 'short'; }
 }
 const markSeen = () => { try { localStorage.setItem(SEEN, '1'); } catch {} };
 
@@ -52,6 +61,11 @@ export const LaunchFilm: React.FC<{ mode: IntroMode; onDone: () => void }> = ({ 
     cancelAnimationFrame(frame.current);
     let clock = from, last = performance.now();
     const step = (now: number) => {
+      if (film.current && !film.current.warm()) {
+        last = now;
+        frame.current = requestAnimationFrame(step);
+        return;
+      }
       // A stalled frame must not jump the story forward
       clock += Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;

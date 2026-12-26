@@ -24,7 +24,7 @@ export const Wordmark: React.FC<{ className?: string }> = ({ className }) => {
   let x = 90;
   return (
     <svg className={className} viewBox="0 -102 416 128" role="img" aria-label="ParkIt">
-      <g transform="translate(-13 -104) scale(1.09)"><MarkShape /></g>
+      <g className="mark" transform="translate(-13 -104) scale(1.09)"><MarkShape /></g>
       <g fill="currentColor">
         {LETTERS.map((l) => {
           const at = x;

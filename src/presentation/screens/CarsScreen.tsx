@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Pencil, Plus } from 'lucide-react';
+import { Check, Pencil, Play, Plus } from 'lucide-react';
 import { VehicleProfile } from '../../core/models/ParkState';
 import { useParkContext } from '../../core/hooks/useParkContext';
 import { generateId } from '../../core/utils/idGen';
+import { introAlways, setIntroAlways } from '../launch/LaunchFilm';
 import { CarTop, KINDS, kindOf } from '../parts/CarTop';
 
 const COLORS = [
@@ -13,6 +14,7 @@ const COLORS = [
 export const CarsScreen: React.FC<{ onReplay: () => void }> = ({ onReplay }) => {
   const { state: { vehicles, activeVehicleId }, dispatch } = useParkContext();
   const [editing, setEditing] = useState<VehicleProfile | null>(null);
+  const [always, setAlways] = useState(introAlways);
   const dialog = useRef<HTMLDialogElement>(null);
   const isNew = !!editing && !vehicles.some((v) => v.id === editing.id);
 
@@ -58,7 +60,14 @@ export const CarsScreen: React.FC<{ onReplay: () => void }> = ({ onReplay }) => 
           onClick={() => setEditing({ id: generateId(), name: '', plate: '', color: COLORS[0][0], icon: KINDS[0].icon })}>
           <Plus size={20} /> Add a car
         </button>
-        <button type="button" className="link replay" onClick={onReplay}>Watch the opening again</button>
+        <section className="block">
+          <h2>The opening</h2>
+          <button type="button" className="button button--line" onClick={onReplay}><Play size={18} fill="currentColor" /> Watch it now</button>
+          <button type="button" className="switch" role="switch" aria-checked={always} onClick={() => { setIntroAlways(!always); setAlways(!always); }}>
+            <span><b>Play it every time</b>The whole film whenever ParkIt starts</span>
+            <i aria-hidden="true" />
+          </button>
+        </section>
       </main>
 
       <dialog ref={dialog} className="editor" onClose={() => setEditing(null)} onClick={(e) => e.target === dialog.current && setEditing(null)}>
@@ -66,7 +75,7 @@ export const CarsScreen: React.FC<{ onReplay: () => void }> = ({ onReplay }) => 
           <form onSubmit={save}>
             <div className="editor__bay">
               <svg viewBox="-60 -62 120 124" aria-hidden="true">
-                <path d="M-46 -60V60M46 -60V60" stroke="#f4f7f0" strokeWidth="4" /><CarTop icon={editing.icon} color={editing.color} />
+                <path d="M-46 -60V60M46 -60V60" stroke="#f4f7f0" strokeWidth="3" opacity="0.7" /><CarTop icon={editing.icon} color={editing.color} />
               </svg>
             </div>
             <div className="editor__form">

@@ -35,7 +35,6 @@ export const ParkScreen: React.FC<Props> = ({ onFind, onCars }) => {
   return (
     <div className="screen screen--park">
       <BayScene parked={parked} vehicle={vehicle} floor={session.floor} zone={session.zone} />
-      <div className="kerb" aria-hidden="true" />
       <main className="sheet">
         {!parked ? (
           <>

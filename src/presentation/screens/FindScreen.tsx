@@ -64,7 +64,11 @@ export const FindScreen: React.FC<{ onPark: () => void }> = ({ onPark }) => {
           <>
             <div className={`arrow ${here ? 'arrow--here' : ''} ${distance === null ? 'arrow--waiting' : ''}`} aria-hidden="true">
               <svg viewBox="0 0 100 100" style={{ transform: `rotate(${shown.current}deg)` }}>
-                <path d="M50 3 92 94 50 75Z" fill="#0b1f17" /><path d="M50 3 8 94 50 75Z" fill="#14382a" />
+                <defs>
+                  <linearGradient id="arrow-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d3a26" /><stop offset="1" stopColor="#04110b" /></linearGradient>
+                  <linearGradient id="arrow-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1d5f41" /><stop offset="1" stopColor="#0c2f1f" /></linearGradient>
+                </defs>
+                <path d="M50 3 92 94 50 75Z" fill="url(#arrow-a)" /><path d="M50 3 8 94 50 75Z" fill="url(#arrow-b)" />
               </svg>
               <i />
             </div>
@@ -92,10 +96,9 @@ export const FindScreen: React.FC<{ onPark: () => void }> = ({ onPark }) => {
           </div>
         )}
       </header>
-      <div className="kerb" aria-hidden="true" />
       <main className="sheet">
         {(session.note || session.photoPath) && (
-          <section className="block block--first">
+          <section className="block">
             {session.note && <p className="note">{session.note}</p>}
             {session.photoPath && <figure className="photo"><img src={session.photoPath} alt="Where the car is parked" /></figure>}
           </section>

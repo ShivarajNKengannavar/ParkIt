@@ -3,7 +3,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(180deg, rgba(16, 49, 45, 0.4) 0%, transparent 100%);
+  background: rgba(220, 235, 218, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(30, 98, 63, 0.08);
   position: sticky; top: 0; z-index: 100;
 }
 
@@ -38,9 +41,13 @@
   font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: white;
+  color: #092c17;
   text-transform: uppercase;
   line-height: 1;
+  font-style: italic;
+  padding-right: 0.15em;
+  margin-right: -0.15em;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6);
 }
 
 .status-bar__subtitle {
@@ -48,8 +55,9 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  color: var(--accent-cyan);
-  opacity: 0.8;
+  color: #1e623f;
+  opacity: 0.95;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6);
   margin-top: 2px;
 }
 

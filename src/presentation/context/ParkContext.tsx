@@ -1,5 +1,6 @@
 import React, { createContext, ReactNode, useEffect, useRef } from 'react';
 import { Geolocation } from '@capacitor/geolocation';
+import { Capacitor } from '@capacitor/core';
 import { ParkState } from '../../core/models/ParkState';
 import { ParkAction, useParkReducer } from '../../core/hooks/useParkReducer';
 import { GeoService } from '../../data/services/GeoService';
@@ -24,6 +25,25 @@ export function ParkProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const checkInitPermissions = async () => {
       try {
+        if (Capacitor.getPlatform() === 'web') {
+          if (navigator.permissions) {
+            const status = await navigator.permissions.query({ name: 'geolocation' as PermissionName });
+            if (status.state === 'granted') {
+              dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'granted' });
+              // Fetch coordinates on startup if already granted
+              const res = await GeoService.requestPosition();
+              if (res.ok) dispatch({ type: 'SET_COORDINATES', payload: res.coords });
+            } else if (status.state === 'prompt') {
+              dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'prompt' });
+            } else {
+              dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'denied' });
+            }
+          } else {
+            dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'prompt' });
+          }
+          return;
+        }
+
         const permissions = await Geolocation.checkPermissions();
         if (permissions.location === 'granted') {
           dispatch({ type: 'SET_LOCATION_PERMISSION', payload: 'granted' });

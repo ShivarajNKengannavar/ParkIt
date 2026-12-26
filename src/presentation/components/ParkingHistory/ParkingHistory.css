@@ -8,7 +8,7 @@
 .phist__label {
   display: flex; align-items: center; gap: 8px;
   font-size: 11px; font-weight: 800; text-transform: uppercase;
-  letter-spacing: 0.12em; color: var(--text-muted);
+  letter-spacing: 0.12em; color: #1e623f;
 }
 
 .phist__clear-all {
@@ -43,10 +43,11 @@
   cursor: pointer; transition: all var(--transition-med);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  background: rgba(9, 44, 23, 0.85);
 }
 
 .phist__entry-card:active { transform: scale(0.98); }
-.phist__entry-card--open { border-color: var(--accent-cyan); background: rgba(194, 228, 118, 0.03); }
+.phist__entry-card--open { border-color: var(--accent-cyan); background: rgba(9, 44, 23, 0.95); }
 
 .phist__entry-main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
 
@@ -62,13 +63,13 @@
 
 .phist__entry-meta { display: flex; gap: 6px; flex-wrap: wrap; }
 .phist__entry-meta .tag { font-size: 10px; font-weight: 800; color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.08); padding: 4px 10px; border-radius: 4px; letter-spacing: 0.05em; }
-.phist__no-details { font-size: 10px; font-weight: 700; color: var(--text-muted); font-style: italic; }
+.phist__no-details { font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.6); font-style: italic; }
 
 .phist__entry-arrow { transition: transform var(--transition-med); color: var(--text-muted); }
 .phist__entry-arrow--open { transform: rotate(180deg); color: var(--accent-cyan); }
 
 /* Expansion */
-.phist__entry-expansion { margin-top: 8px; padding: 20px; border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 20px; }
+.phist__entry-expansion { margin-top: 8px; padding: 20px; border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 20px; background: rgba(9, 44, 23, 0.9); }
 
 .phist__detail-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 .phist__detail-box { display: flex; flex-direction: column; gap: 6px; }
@@ -88,6 +89,7 @@
 .phist__empty {
   padding: 60px 40px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px;
   position: relative; overflow: hidden;
+  background: rgba(9, 44, 23, 0.85);
 }
 .phist__empty-scan {
   position: absolute; top: 0; left: 0; right: 0; height: 2px;
@@ -95,7 +97,7 @@
   animation: scan 3s linear infinite;
 }
 .phist__empty-title { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: white; text-transform: uppercase; }
-.phist__empty-sub { font-size: 12px; color: var(--text-muted); line-height: 1.5; max-width: 200px; }
+.phist__empty-sub { font-size: 12px; color: rgba(255, 255, 255, 0.6); line-height: 1.5; max-width: 200px; }
 
 @keyframes scan {
   0% { transform: translateY(-100px); }
